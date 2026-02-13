@@ -1,0 +1,88 @@
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import FormInput from "../../Components/Signup/FormInput";
+
+interface LoginFormProps {
+  formData: any;
+  errors: any;
+  showPassword: boolean;
+  setShowPassword: (val: boolean) => void;
+  isPending: boolean;
+  handleChange: (field: any, value: string) => void;
+  handleSubmit: (e: React.FormEvent) => void;
+}
+
+export default function LoginForm({
+  formData,
+  errors,
+  showPassword,
+  setShowPassword,
+  isPending,
+  handleChange,
+  handleSubmit,
+}: LoginFormProps) {
+  return (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <FormInput
+        id="email"
+        name="email"
+        type="email"
+        value={formData.email}
+        placeholder="البريد الإلكتروني"
+        error={errors.email}
+        icon={
+          <>
+            <Mail className="w-5 h-5" />
+          </>
+        }
+        onChange={(value) => handleChange("email", value)}
+      />
+
+      <FormInput
+        id="password"
+        name="password"
+        type={showPassword ? "text" : "password"}
+        value={formData.password}
+        placeholder="كلمة المرور"
+        error={errors.password}
+        icon={
+          <>
+            <Lock className="w-5 h-5" />
+          </>
+        }
+        iconRight={
+          showPassword ? (
+            <EyeOff className="w-5 h-5" />
+          ) : (
+            <Eye className="w-5 h-5" />
+          )
+        }
+        onIconRightClick={() => setShowPassword(!showPassword)}
+        onChange={(value) => handleChange("password", value)}
+      />
+
+      <div className="flex items-center justify-between">
+        <label className="flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            className="w-4 h-4 rounded border-2 border-gray-200 text-blue-600 cursor-pointer"
+          />
+          <span className="text-sm text-gray-600">تذكرني</span>
+        </label>
+        <a
+          href="#"
+          className="text-sm text-blue-600 hover:text-blue-700 font-semibold"
+        >
+          هل نسيت كلمة المرور؟
+        </a>
+      </div>
+
+      <button
+        type="submit"
+        disabled={isPending}
+        className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition disabled:bg-blue-400 disabled:cursor-not-allowed"
+      >
+        {isPending ? "جاري التحقق..." : "تسجيل الدخول"}
+      </button>
+    </form>
+  );
+}
