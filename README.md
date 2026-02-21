@@ -132,3 +132,5 @@ The project follows:
 # Conclusion
 
 IUG Research Monitor is a comprehensive graduation project management system that combines usability, organization, and a modern interface. It is built using modern web technologies to ensure high performance, scalability, and a professional academic environment tailored for students.
+
+Thank you for visiting the IUG Research Monitor project website!
