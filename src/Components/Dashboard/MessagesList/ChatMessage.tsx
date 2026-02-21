@@ -5,23 +5,31 @@ interface ChatMessageProps {
 }
 
 export default function ChatMessage({ message }: ChatMessageProps) {
-  const isUserMessage = message.type === "user";
+  // Ensure that message.role or message.type contains the username.
+  // Here, I used message.role as the leader to form the JSON data I previously sent.
+  const isUser = message.role === "user";
+
+  // just for debugging
+  // console.log("Message Content:", message.content, "Is User?", isUser);
 
   return (
-    <div className={`flex ${isUserMessage ? "justify-start" : "justify-end"}`}>
+    <div
+      className={`flex w-full mb-4 ${isUser ? "justify-start" : "justify-end"}`}
+    >
       <div
-        className={`max-w-xs sm:max-w-md lg:max-w-lg px-4 py-3 rounded-lg ${
-          isUserMessage
-            ? "bg-blue-600 text-white rounded-bl-none"
-            : "bg-gray-100 text-gray-900 rounded-br-none"
+        className={`max-w-[80%] px-4 py-3 shadow-sm ${
+          isUser
+            ? "bg-blue-600 text-white rounded-2xl rounded-tr-none ml-10"
+            : "bg-gray-200 text-gray-800 rounded-2xl rounded-tl-none mr-10"
         }`}
       >
-        <p className="whitespace-pre-wrap text-sm sm:text-base">
+        <p className="whitespace-pre-wrap text-sm sm:text-base leading-relaxed">
           {message.content}
         </p>
+
         <p
-          className={`text-xs mt-2 ${
-            isUserMessage ? "text-blue-100" : "text-gray-600"
+          className={`text-[10px] mt-1 font-medium ${
+            isUser ? "text-blue-100 text-left" : "text-gray-500 text-right"
           }`}
         >
           {formatMessageTime(message.timestamp)}

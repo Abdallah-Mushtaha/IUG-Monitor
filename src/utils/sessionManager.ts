@@ -1,4 +1,4 @@
-import { api } from "../services/api";
+import { api } from "../api/axios";
 import type { ChatSession, Message } from "./messageUtils";
 
 export const loadSessions = async (userId: string): Promise<ChatSession[]> => {
@@ -73,7 +73,7 @@ export const processUserMessage = (content: string): [Message, Message] => {
   const systemMessage: Message = {
     id: (Date.now() + 1).toString(),
     role: "assistant",
-    content: `تحليل النظام: لقد استقبلت رسالتك "${content}" وجاري العمل عليها.`,
+    content: ` لقد استقبلت رسالتك "${content}" وجاري العمل عليها.`,
     timestamp: new Date().toISOString(),
   };
 

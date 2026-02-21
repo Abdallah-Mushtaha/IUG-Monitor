@@ -23,15 +23,21 @@ export const signupUser = async (userData: unknown) => {
 export const loginUser = async ({ email, password }: { email: string; password: string }) => {
   try {
     const { data: users } = await api.get("/users", {
-      params: { email, password },
+      params: { email },
     });
 
     if (users.length > 0) {
-      return users[0];
+      const user = users[0];
+      if (user.password === password) {
+        return user;
+      } else {
+        throw new Error("كلمة المرور غير صحيحة");
+      }
     }
 
-    throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة");
+    throw new Error("البريد الإلكتروني غير موجود");
   } catch (error: any) {
+    console.error("Login Error:", error); 
     const errorMessage = error.response?.data?.message || error.message || "حدث خطأ ما";
     throw new Error(errorMessage);
   }

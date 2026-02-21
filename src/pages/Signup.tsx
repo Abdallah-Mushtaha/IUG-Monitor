@@ -4,10 +4,12 @@ import { Eye, EyeOff, Mail, Lock, User, AlertCircle } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { SignJWT } from "jose";
 import FormInput from "../Components/Signup/FormInput";
-import { signupUser } from "../services/api";
+import { signupUser } from "../api/axios";
 import { getUserInitials, validateSignupForm } from "../utils/validationUtils";
 import Header from "../Components/sharedComponents/Header";
 import SignupFooter from "../Components/Signup/SignupFooter";
+import SignupHeader from "../Components/Signup/SignupHeader";
+import TermsCheckbox from "../Components/Signup/TermsCheckbox";
 
 interface SignupFormData {
   name: string;
@@ -40,16 +42,7 @@ export default function Signup() {
         .setExpirationTime("24h")
         .sign(secret);
 
-      const userData = {
-        id: Number(data.id),
-        name: data.name,
-        email: data.email,
-        avatar: getUserInitials(data.name),
-      };
-
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(userData));
-      navigate("/dashboard");
+      navigate("/login");
     },
   });
 
@@ -65,10 +58,16 @@ export default function Signup() {
       setErrors(validationErrors);
       return;
     }
+
     mutation.mutate({
       name: formData.name,
       email: formData.email,
       password: formData.password,
+      studentId: "",
+      major: "غير محدد",
+      college: "كلية تكنولوجيا المعلومات",
+      projectYear: "2026",
+      profileImage: "",
       createdAt: new Date().toISOString(),
     });
   };
@@ -79,16 +78,10 @@ export default function Signup() {
       dir="rtl"
     >
       <Header />
-
       <div className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md">
           <div className="bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2 text-center">
-              إنشاء حساب جديد
-            </h1>
-            <p className="text-center text-gray-600 mb-8">
-              انضم إلى IUG Research Monitor وابدأ رحلتك الأكاديمية
-            </p>
+            <SignupHeader />
 
             {mutation.isError && (
               <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg flex items-center gap-2 text-sm">
@@ -160,29 +153,7 @@ export default function Signup() {
                 onChange={(value) => handleChange("confirmPassword", value)}
               />
 
-              <label className="flex items-start gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  required
-                  className="w-4 h-4 rounded border-2 border-gray-200 text-blue-600 cursor-pointer mt-1"
-                />
-                <span className="text-sm text-gray-600">
-                  أوافق على{" "}
-                  <a
-                    href="#"
-                    className="text-blue-600 hover:text-blue-700 font-semibold"
-                  >
-                    شروط الخدمة
-                  </a>{" "}
-                  و{" "}
-                  <a
-                    href="#"
-                    className="text-blue-600 hover:text-blue-700 font-semibold"
-                  >
-                    سياسة الخصوصية
-                  </a>
-                </span>
-              </label>
+              <TermsCheckbox />
 
               <button
                 type="submit"

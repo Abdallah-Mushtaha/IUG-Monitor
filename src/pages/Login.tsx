@@ -5,7 +5,7 @@ import { SignJWT } from "jose";
 import { validateLoginForm } from "../utils/validationUtils";
 import Header from "../Components/sharedComponents/Header";
 import LoginFooter from "../Components/Login/LoginFooter";
-import { loginUser } from "../services/api";
+import { loginUser } from "../api/axios";
 import LoginForm from "../Components/Login/LoginForm";
 import LoginError from "../Components/Login/LoginError";
 

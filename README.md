@@ -1,73 +1,134 @@
-# React + TypeScript + Vite
+# IUG Research Monitor
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Platform Overview
 
-Currently, two official plugins are available:
+**IUG Research Monitor** is a professional web-based platform designed to manage graduation projects for university students. The platform provides an integrated environment that allows students to upload academic documents, manage project-related chat sessions, receive structured feedback, and track their project progress efficiently.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+The system is fully designed in Arabic with a strong focus on usability, responsive design, and clean content organization to ensure a professional and intuitive user experience.
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Platform Objectives
 
-## Expanding the ESLint configuration
+- Organize and manage graduation projects in one centralized system.
+- Facilitate academic document review.
+- Provide constructive feedback to improve project quality.
+- Track project progress and development stages.
+- Offer a secure environment for managing academic work.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+---
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Main Features
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### 1. Landing Page
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- Welcome message:
+  **"مرحبًا بك في IUG Research Monitor"**
+- Platform description:
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+  > IUG Research Monitor is an integrated platform for managing graduation projects. It enables students to upload academic documents, review them, and receive constructive evaluations to enhance the quality of their work.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- Clearly presented platform features.
+- Sign Up and Login buttons for system access.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+---
+
+### 2. Authentication System
+
+- User registration with personal credentials.
+- Secure login using email and password.
+- Proper form validation for all authentication forms.
+- “Forgot Password” interface that allows users to request password reset through email verification.
+
+---
+
+### 3. Dashboard
+
+After logging in, students access a personalized dashboard that includes:
+
+- A dynamic welcome message such as:
+  - "مرحبًا [Student Name], من أين نبدأ؟"
+  - "مرحبًا، كيف يمكنني مساعدتك اليوم؟"
+
+- Chat input field.
+- Send message button.
+- File upload button.
+- Multiple chat sessions support.
+- Clear display of the system name “IUG Research Monitor” in the header.
+
+---
+
+### 4. Chat Session Management
+
+- Create new chat sessions.
+- View previous sessions.
+- Maintain conversation history for each project.
+- Organized structure for easy navigation between discussions.
+
+---
+
+### 5. File Upload and Project Tracking
+
+- Support for uploading PDF and DOCX files.
+- Academic evaluation and structured improvement suggestions.
+- Tracking of project development and progress over time.
+
+---
+
+## Design & User Experience
+
+- Primary colors: Blue, White, and Gray.
+- Clean and modern interface design.
+- Full Arabic language support (RTL layout).
+- Fully responsive design compatible with:
+  - Mobile devices
+  - Tablets
+  - Desktop computers
+
+---
+
+# Technologies Used in the Project
+
+## 1. Frontend
+
+### React.js
+
+- Used to build a dynamic and interactive user interface.
+- Component-based architecture to ensure reusability and maintainability.
+- Large components are refactored into smaller, organized components placed in separate files.
+
+### React Router
+
+- Handles navigation between pages.
+
+### Tailwind CSS
+
+- Provides fast and consistent UI styling.
+- Ensures a clean and responsive design.
+
+---
+
+# Architectural Approach
+
+The project follows:
+
+- Component-Based Architecture in the frontend.
+- Separation of Concerns principle.
+- Refactoring practices to reduce code duplication.
+- Modular design for easier scalability and maintenance.
+
+---
+
+# Quality Standards
+
+- Clean and well-structured code.
+- Reusable components.
+- Maintainable and scalable architecture.
+- Professional user experience.
+- Organized and readable interface.
+
+---
+
+# Conclusion
+
+IUG Research Monitor is a comprehensive graduation project management system that combines usability, organization, and a modern interface. It is built using modern web technologies to ensure high performance, scalability, and a professional academic environment tailored for students.

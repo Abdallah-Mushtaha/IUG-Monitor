@@ -1,5 +1,5 @@
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
-import FormInput from "../../Components/Signup/FormInput";
+import FormInput from "../Signup/FormInput";
 
 interface LoginFormProps {
   formData: any;
