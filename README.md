@@ -129,6 +129,50 @@ The project follows:
 
 ---
 
+## How to Run
+
+1. Clone the repo:
+   ```bash
+   cd <repo_folder>
+   ```
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Run the app:
+
+   ```bash
+   # Run frontend
+   npm run dev
+   ```
+
+4. Run backend
+
+   ```bash
+   # Run mock backend
+   npm run backend
+   ```
+
+5.Build project
+
+```bash
+# Build project
+npm run build
+
+# Preview production build
+npm run preview
+
+```
+
+---
+
+Open the app in your browser:
+[http://localhost:5173/](http://localhost:5173/)
+
+---
+
 # Conclusion
 
 IUG Research Monitor is a comprehensive graduation project management system that combines usability, organization, and a modern interface. It is built using modern web technologies to ensure high performance, scalability, and a professional academic environment tailored for students.
