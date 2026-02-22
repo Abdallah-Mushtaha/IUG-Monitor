@@ -6,11 +6,11 @@
       "email": "abood@gmail.com",
       "password": "123456",
       "studentId": "120221084",
-      "major": "تكنولوجيا المعلومات ",
-      "college": "حوسبة متنقلة ",
+      "major": "هندسه ",
+      "college": "طب",
       "projectYear": "",
       "createdAt": "2026-02-21T13:19:38.086Z",
-      "graduationYear": "2026"
+      "graduationYear": "2027"
     },
     {
       "id": "29a9",
@@ -37,6 +37,19 @@
       "profileImage": "",
       "createdAt": "2026-02-21T21:18:50.267Z",
       "graduationYear": "80"
+    },
+    {
+      "id": "d45e",
+      "name": "علي",
+      "email": "Ali@gmail.com",
+      "password": "123456",
+      "studentId": "120221084",
+      "major": "حوسبة متنقلة ",
+      "college": "تكنولوجيا المعلومات ",
+      "projectYear": "2026",
+      "profileImage": "",
+      "createdAt": "2026-02-22T11:20:30.031Z",
+      "graduationYear": "2026"
     }
   ],
   "sessions": [
@@ -86,6 +99,82 @@
       ],
       "timestamp": "٢١‏/٢‏/٢٠٢٦ ١١:١٩:٠٤ م",
       "userId": "4cc8"
+    },
+    {
+      "id": "1771759245326",
+      "title": "ميه الميه ...",
+      "messages": [
+        {
+          "id": "1771759255879",
+          "role": "user",
+          "content": "مرحبا ",
+          "timestamp": "2026-02-22T11:20:55.879Z"
+        },
+        {
+          "id": "1771759255880",
+          "role": "assistant",
+          "content": " لقد استقبلت رسالتك \"مرحبا \" وجاري العمل عليها.",
+          "timestamp": "2026-02-22T11:20:55.879Z"
+        },
+        {
+          "id": "1771759262081",
+          "role": "user",
+          "content": "كيف الحال ",
+          "timestamp": "2026-02-22T11:21:02.081Z"
+        },
+        {
+          "id": "1771759262082",
+          "role": "assistant",
+          "content": " لقد استقبلت رسالتك \"كيف الحال \" وجاري العمل عليها.",
+          "timestamp": "2026-02-22T11:21:02.081Z"
+        },
+        {
+          "id": "1771759267477",
+          "role": "user",
+          "content": "تم رفع ملف: DPET-Masters-Application-Form-2026.pdf",
+          "timestamp": "2026-02-22T11:21:07.477Z"
+        },
+        {
+          "id": "1771759267478",
+          "role": "assistant",
+          "content": "تم استلام ملف \"DPET-Masters-Application-Form-2026.pdf\" بنجاح.",
+          "timestamp": "2026-02-22T11:21:07.477Z"
+        },
+        {
+          "id": "1771759356528",
+          "role": "user",
+          "content": "ميه الميه ",
+          "timestamp": "2026-02-22T11:22:36.528Z"
+        },
+        {
+          "id": "1771759356529",
+          "role": "assistant",
+          "content": " لقد استقبلت رسالتك \"ميه الميه \" وجاري العمل عليها.",
+          "timestamp": "2026-02-22T11:22:36.528Z"
+        }
+      ],
+      "timestamp": "٢٢‏/٢‏/٢٠٢٦ ١:٢٠:٤٥ م",
+      "userId": "d45e"
+    },
+    {
+      "id": "1771759320429",
+      "title": "الامور تمام ...",
+      "messages": [
+        {
+          "id": "1771759327303",
+          "role": "user",
+          "content": "الامور تمام ",
+          "timestamp": "2026-02-22T11:22:07.303Z"
+        },
+        {
+          "id": "1771759327304",
+          "role": "assistant",
+          "content": " لقد استقبلت رسالتك \"الامور تمام \" وجاري العمل عليها.",
+          "timestamp": "2026-02-22T11:22:07.303Z"
+        }
+      ],
+      "timestamp": "٢٢‏/٢‏/٢٠٢٦ ١:٢٢:٠٠ م",
+      "userId": "d45e"
     }
   ]
 }

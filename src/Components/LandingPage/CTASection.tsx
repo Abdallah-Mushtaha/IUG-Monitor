@@ -1,17 +1,17 @@
 import { Link } from "react-router-dom";
 
 export const CTASection = () => (
-  <section className="bg-blue-600 text-white py-16">
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <h2 className="text-3xl sm:text-4xl font-bold mb-4">
+  <section className="bg-blue-600 text-white py-12 md:py-16">
+    <div className="max-w-4xl mx-auto px-6 sm:px-6 lg:px-8 text-center">
+      <h2 className="text-2xl sm:text-4xl font-bold mb-4 leading-tight">
         هل أنت مستعد لرفع مستوى بحثك؟
       </h2>
-      <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
+      <p className="text-base sm:text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
         انضم إلى الطلاب في جامعة الإسلامية بغزة في تحويل بحثهم بمساعدة الذكاء
         الاصطناعي الذكية.
       </p>
-      <Link to="/signup">
-        <button className="px-8 h-11 rounded-md bg-white text-blue-600 text-base font-medium hover:bg-gray-50 transition flex items-center justify-center gap-2 mx-auto">
+      <Link to="/signup" className="inline-block">
+        <button className="w-full sm:w-auto px-8 h-11 rounded-md bg-white text-blue-600 text-base font-medium hover:bg-gray-50 transition flex items-center justify-center gap-2 mx-auto">
           ابدأ رحلتك
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -23,6 +23,7 @@ export const CTASection = () => (
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
+            className="rtl:rotate-180"
           >
             <path d="M5 12h14" />
             <path d="m12 5 7 7-7 7" />

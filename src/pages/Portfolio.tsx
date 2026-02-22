@@ -47,23 +47,24 @@ export default function Portfolio() {
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-gray-200 px-4 sm:px-6 lg:px-8 py-4">
+        <header className="bg-white border-b border-gray-200 px-4 sm:px-6 lg:px-8 py-3 md:py-4">
           <div className="flex items-center justify-between gap-4">
-            <div className="text-right flex-1">
-              <h1 className="text-2xl font-bold text-gray-900 truncate">
+            <div className="text-right flex-1 min-w-0">
+              <h1 className="text-lg sm:text-2xl font-bold text-gray-900 truncate">
                 مشروع {user?.name || "..."}
               </h1>
-              <p className="text-gray-500 text-sm mt-1">
+              <p className="text-xs sm:text-sm text-gray-500 mt-0.5 sm:mt-1 truncate">
                 إدارة الملفات والتقييمات الأكاديمية
               </p>
             </div>
-            <SidebarToggle
-              isOpen={sidebarOpen}
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-            />
+            <div className="shrink-0">
+              <SidebarToggle
+                isOpen={sidebarOpen}
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+              />
+            </div>
           </div>
         </header>
-
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div className="max-w-4xl mx-auto">
             {loading ? (

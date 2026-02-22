@@ -47,20 +47,22 @@ export default function ProfileInfoSection({ user, onEdit }: any) {
 
   return (
     <section className="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden mb-8 transition-all hover:shadow-md">
-      <div className="p-8 border-b border-gray-50 flex justify-between items-center bg-gradient-to-l from-white to-gray-50/50">
+      <div className="p-6 md:p-8 border-b border-gray-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-l from-white to-gray-50/50">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">البيانات الشخصية</h2>
-          <p className="text-sm text-gray-500 mt-1 font-medium">
+          <h2 className="text-lg md:text-xl font-bold text-gray-800">
+            البيانات الشخصية
+          </h2>
+          <p className="text-xs md:text-sm text-gray-500 mt-1 font-medium">
             إدارة معلوماتك الشخصية والأكاديمية
           </p>
         </div>
 
         <button
           onClick={onEdit}
-          className="flex items-center gap-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white px-5 py-2.5 rounded-2xl transition-all duration-300 font-bold active:scale-95 group"
+          className="w-full md:w-auto flex items-center justify-center gap-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white px-5 py-2.5 rounded-2xl transition-all duration-300 font-bold active:scale-95 group"
         >
           <Edit3 className="w-4 h-4 transition-transform group-hover:rotate-12" />
-          <span>تعديل البيانات</span>
+          <span className="text-sm md:text-base">تعديل البيانات</span>
         </button>
       </div>
 
