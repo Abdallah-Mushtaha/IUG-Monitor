@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { SignJWT } from "jose";
@@ -12,8 +12,17 @@ import LoginError from "../Components/Login/LoginError";
 export default function Login() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("rememberedEmail");
+    if (savedEmail) {
+      setFormData((prev) => ({ ...prev, email: savedEmail }));
+      setRememberMe(true);
+    }
+  }, []);
 
   const mutation = useMutation({
     mutationFn: loginUser,
@@ -30,6 +39,12 @@ export default function Login() {
         .setIssuedAt()
         .setExpirationTime("24h")
         .sign(secret);
+
+      if (rememberMe) {
+        localStorage.setItem("rememberedEmail", formData.email);
+      } else {
+        localStorage.removeItem("rememberedEmail");
+      }
 
       localStorage.setItem("token", token);
       navigate("/dashboard");
@@ -64,7 +79,7 @@ export default function Login() {
               تسجيل الدخول
             </h1>
             <p className="text-center text-gray-600 mb-8">
-              أهلا بعودتك! يرجى تسجيل الدخول إلى حسابك
+              أهلاً بعودتك! يرجى تسجيل الدخول إلى حسابك
             </p>
 
             {mutation.isError && (
@@ -82,6 +97,8 @@ export default function Login() {
               errors={errors}
               showPassword={showPassword}
               setShowPassword={setShowPassword}
+              rememberMe={rememberMe}
+              setRememberMe={setRememberMe}
               isPending={mutation.isPending}
               handleChange={handleChange}
               handleSubmit={handleSubmit}

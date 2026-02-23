@@ -1,11 +1,14 @@
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import FormInput from "../Signup/FormInput";
+import { useNavigate } from "react-router-dom";
 
 interface LoginFormProps {
   formData: any;
   errors: any;
   showPassword: boolean;
   setShowPassword: (val: boolean) => void;
+  rememberMe: boolean;
+  setRememberMe: (val: boolean) => void;
   isPending: boolean;
   handleChange: (field: any, value: string) => void;
   handleSubmit: (e: React.FormEvent) => void;
@@ -16,10 +19,14 @@ export default function LoginForm({
   errors,
   showPassword,
   setShowPassword,
+  rememberMe,
+  setRememberMe,
   isPending,
   handleChange,
   handleSubmit,
 }: LoginFormProps) {
+  const navigate = useNavigate();
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <FormInput
@@ -29,11 +36,7 @@ export default function LoginForm({
         value={formData.email}
         placeholder="البريد الإلكتروني"
         error={errors.email}
-        icon={
-          <>
-            <Mail className="w-5 h-5" />
-          </>
-        }
+        icon={<Mail className="w-5 h-5" />}
         onChange={(value) => handleChange("email", value)}
       />
 
@@ -44,11 +47,7 @@ export default function LoginForm({
         value={formData.password}
         placeholder="كلمة المرور"
         error={errors.password}
-        icon={
-          <>
-            <Lock className="w-5 h-5" />
-          </>
-        }
+        icon={<Lock className="w-5 h-5" />}
         iconRight={
           showPassword ? (
             <EyeOff className="w-5 h-5" />
@@ -64,16 +63,19 @@ export default function LoginForm({
         <label className="flex items-center gap-2 cursor-pointer">
           <input
             type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
             className="w-4 h-4 rounded border-2 border-gray-200 text-blue-600 cursor-pointer"
           />
           <span className="text-sm text-gray-600">تذكرني</span>
         </label>
-        <a
-          href="#"
-          className="text-sm text-blue-600 hover:text-blue-700 font-semibold"
+        <button
+          type="button"
+          onClick={() => navigate("/forgot-password")}
+          className="text-sm text-blue-600 hover:text-blue-700 font-semibold bg-transparent border-none p-0 cursor-pointer"
         >
           هل نسيت كلمة المرور؟
-        </a>
+        </button>
       </div>
 
       <button

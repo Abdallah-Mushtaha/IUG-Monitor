@@ -42,3 +42,13 @@ export const loginUser = async ({ email, password }: { email: string; password: 
     throw new Error(errorMessage);
   }
 };
+
+export const getUserByEmail = async (email: string) => {
+  const { data } = await api.get("/users", { params: { email } });
+  return data;
+};
+
+export const updatePassword = async (userId: string, password: string) => {
+  const { data } = await api.patch(`/users/${userId}`, { password });
+  return data;
+};
