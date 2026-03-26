@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { z } from "zod";
-import { getUserByEmail, updatePassword } from "../api/axios";
+import { forgotPassword, resetPassword } from "../api/axios";
 
 type Step = "email" | "verification" | "reset" | "success";
 
@@ -12,12 +12,11 @@ export const useForgotPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
-  const [generatedCode, setGeneratedCode] = useState("");
-  const [targetUserId, setTargetUserId] = useState<string | null>(null);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
+
     const result = z
       .string()
       .email("صيغة البريد الإلكتروني غير صحيحة")
@@ -30,16 +29,12 @@ export const useForgotPassword = () => {
 
     setIsLoading(true);
     try {
-      const users = await getUserByEmail(email);
-      if (users.length === 0) {
-        setErrors({ email: "البريد الإلكتروني غير مسجل لدينا" });
-      } else {
-        setTargetUserId(users[0].id);
-        setGeneratedCode(Math.random().toString().substring(2, 8));
-        setStep("verification");
-      }
-    } catch {
-      setErrors({ email: "حدث خطأ في الاتصال بالسيرفر" });
+      await forgotPassword(email);
+      setStep("verification");
+    } catch (err: any) {
+      const serverMessage =
+        err.response?.data?.title || "البريد الإلكتروني غير مسجل أو حدث خطأ";
+      setErrors({ email: serverMessage });
     } finally {
       setIsLoading(false);
     }
@@ -47,10 +42,9 @@ export const useForgotPassword = () => {
 
   const handleVerificationSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!verificationCode) setErrors({ verification: "رمز التحقق مطلوب" });
-    else if (verificationCode !== generatedCode)
-      setErrors({ verification: "رمز التحقق غير صحيح" });
-    else {
+    if (!verificationCode) {
+      setErrors({ verification: "رمز التحقق مطلوب" });
+    } else {
       setStep("reset");
       setErrors({});
     }
@@ -82,12 +76,16 @@ export const useForgotPassword = () => {
 
     setIsLoading(true);
     try {
-      if (targetUserId) {
-        await updatePassword(targetUserId, newPassword);
-        setStep("success");
-      }
-    } catch {
-      setErrors({ newPassword: "فشل في تحديث البيانات" });
+      await resetPassword({
+        Email: email,
+        Token: verificationCode,
+        NewPassword: newPassword,
+      });
+      setStep("success");
+    } catch (err: any) {
+      const serverMessage =
+        err.response?.data?.title || "فشل في إعادة تعيين كلمة المرور";
+      setErrors({ newPassword: serverMessage });
     } finally {
       setIsLoading(false);
     }
@@ -105,7 +103,6 @@ export const useForgotPassword = () => {
     setConfirmPassword,
     errors,
     isLoading,
-    generatedCode,
     handleEmailSubmit,
     handleVerificationSubmit,
     handlePasswordReset,

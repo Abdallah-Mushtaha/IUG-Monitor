@@ -7,16 +7,12 @@ import ProfileEditModal from "../Components/Settings/ProfileEditModal";
 
 export default function Settings() {
   const { user, updateProfile, isSaving } = useUser();
-
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [formData, setFormData] = useState({
-    name: "",
+    firstName: "",
+    lastName: "",
     email: "",
-    studentId: "",
-    major: "",
-    college: "",
-    graduationYear: "",
   });
 
   const [notifications, setNotifications] = useState({
@@ -25,21 +21,43 @@ export default function Settings() {
   });
 
   useEffect(() => {
-    if (!user) return;
-
-    setFormData((prev) => {
-      const newData = {
-        name: user.name || "",
+    if (user) {
+      console.log(" User data received in Settings:", user);
+      setFormData({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
         email: user.email || "",
-        studentId: user.studentId || "",
-        major: user.major || "",
-        college: user.college || "",
-        graduationYear: user.graduationYear || "",
-      };
-
-      return JSON.stringify(prev) === JSON.stringify(newData) ? prev : newData;
-    });
+      });
+    }
   }, [user]);
+
+  const handleUpdate = async (e: any) => {
+    e.preventDefault();
+    const targetId = user?.id;
+
+    console.log(" Attempting update for ID:", targetId);
+    console.log(" Form Data:", formData);
+
+    try {
+      await updateProfile(formData);
+
+      setIsModalOpen(false);
+
+      alert(
+        ` تم التحديث بنجاح!\n\n` +
+          `ID المستهدف: ${targetId}\n` +
+          `البيانات الجديدة:\n` +
+          `- الاسم: ${formData.firstName} ${formData.lastName}\n` +
+          `- البريد: ${formData.email}`,
+      );
+
+      window.location.reload();
+    } catch (err: any) {
+      console.error(" Update Error:", err);
+      const errorMessage = err.response?.data?.message || err.message;
+      alert(` فشل التحديث (Error ${err.response?.status}):\n${errorMessage}`);
+    }
+  };
 
   return (
     <SettingsLayout>
@@ -55,11 +73,7 @@ export default function Settings() {
         onClose={() => setIsModalOpen(false)}
         formData={formData}
         setFormData={setFormData}
-        onSubmit={async (e: any) => {
-          e.preventDefault();
-          await updateProfile(formData);
-          setIsModalOpen(false);
-        }}
+        onSubmit={handleUpdate}
         isSaving={isSaving}
       />
     </SettingsLayout>

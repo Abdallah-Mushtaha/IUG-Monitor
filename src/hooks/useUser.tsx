@@ -1,60 +1,70 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "../api/axios";
+import { updateStudentProfile, getAllStudents } from "../api/axios";
 import { jwtDecode } from "jwt-decode";
-import { SignJWT } from "jose";
 
 export function useUser() {
   const queryClient = useQueryClient();
 
-  const SECRET_KEY = new TextEncoder().encode(
-    "your-256-bit-secret-key-here-minimum-32-chars",
-  );
-
-  const getStoredUser = () => {
-    const token = localStorage.getItem("token");
+  const fetchUserData = async () => {
+    const token = localStorage.getItem("accessToken");
     if (!token) return null;
 
     try {
-      return jwtDecode(token) as any;
-    } catch {
+      const decoded: any = jwtDecode(token);
+      const userEmail = decoded.email || decoded.unique_name || decoded.name;
+
+      console.log(" Fetching data for email:", userEmail);
+
+      const allStudents = await getAllStudents();
+      const currentUser = allStudents.find((s: any) => s.email === userEmail);
+
+      if (currentUser) {
+        console.log("✅ User found in database:", currentUser);
+        localStorage.setItem("activeStudentId", currentUser.id);
+
+        return {
+          ...decoded,
+          ...currentUser,
+          studentId: currentUser.id,
+        };
+      }
+
+      console.warn(" User not found in list, using token data only.");
+      return decoded;
+    } catch (error) {
+      console.error(" Error fetching user data:", error);
       return null;
     }
   };
 
   const userQuery = useQuery({
     queryKey: ["user"],
-    queryFn: async () => {
-      return getStoredUser();
-    },
+    queryFn: fetchUserData,
     staleTime: 1000 * 60 * 5,
   });
 
+  const setCorrectStudentId = (id: string) => {
+    localStorage.setItem("activeStudentId", id);
+    queryClient.invalidateQueries({ queryKey: ["user"] });
+  };
+
   const updateProfileMutation = useMutation({
     mutationFn: async (updatedData: any) => {
-      const currentUser = userQuery.data;
-      if (!currentUser?.id) throw new Error("User ID not found");
+      const targetId = userQuery.data?.id;
 
-      const { data } = await api.patch(`/users/${currentUser.id}`, updatedData);
+      console.log(" Sending PUT request to ID:", targetId);
+      console.log(" Payload:", updatedData);
 
-      return data;
+      if (!targetId) throw new Error("Student ID (targetId) is missing");
+
+      return await updateStudentProfile(targetId, updatedData);
     },
-
-    onSuccess: async (updatedUser) => {
-      const newToken = await new SignJWT({ ...updatedUser })
-        .setProtectedHeader({ alg: "HS256" })
-        .setIssuedAt()
-        .setExpirationTime("24h")
-        .sign(SECRET_KEY);
-
-      localStorage.setItem("token", newToken);
-
-      queryClient.setQueryData(["user"], updatedUser);
+    onSuccess: () => {
+      console.log(" Profile updated successfully!");
+      queryClient.invalidateQueries({ queryKey: ["user"] });
     },
-
     onError: (error: any) => {
-      alert(
-        "خطأ في التحديث: " + (error.response?.data?.message || error.message),
-      );
+      console.error(" Mutation Error:", error);
     },
   });
 
@@ -62,5 +72,6 @@ export function useUser() {
     user: userQuery.data,
     updateProfile: updateProfileMutation.mutateAsync,
     isSaving: updateProfileMutation.isPending,
+    setCorrectStudentId,
   };
 }

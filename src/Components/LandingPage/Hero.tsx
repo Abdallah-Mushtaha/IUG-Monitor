@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 
 export const Hero = () => (
-  <div className="text-center mb-16 px-4">
+  <div className="text-center mb-16 px-4 p-3">
     <div className="inline-flex items-center gap-2 mb-4 px-4 py-2 bg-blue-100 rounded-full text-blue-600 text-sm font-medium">
       <Sparkles className="w-4 h-4" />
       <span>تميز أكاديمي بقوة الذكاء الاصطناعي</span>

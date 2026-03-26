@@ -3,10 +3,12 @@ import ChatHeader from "../Components/Dashboard/ChatHeader";
 import MessagesList from "../Components/Dashboard/MessagesList";
 import MessageInput from "../Components/Dashboard/MessageInput";
 import { useDashboardLogic } from "../hooks/useDashboardLogic";
+import { useUser } from "../hooks/useUser";
 
 export default function Dashboard() {
+  const { user: userData } = useUser();
+
   const {
-    user,
     sidebarOpen,
     setSidebarOpen,
     chatSessions,
@@ -16,7 +18,6 @@ export default function Dashboard() {
     setInputValue,
     handleNewChat,
     handleSelectChat,
-    handleDeleteChat,
     handleSendMessage,
     handleFileUpload,
   } = useDashboardLogic();
@@ -27,13 +28,13 @@ export default function Dashboard() {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         chatSessions={chatSessions}
-        onNewChat={() => user && handleNewChat(user.id)}
+        onNewChat={handleNewChat}
         onSelectChat={handleSelectChat}
-        onDeleteChat={handleDeleteChat}
+        onDeleteChat={() => {}}
       />
       <div className="flex-1 flex flex-col">
         <ChatHeader
-          userName={user?.name || ""}
+          userName={userData?.firstName || ""}
           sidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
         />

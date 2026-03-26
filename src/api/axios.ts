@@ -1,54 +1,281 @@
 import axios from "axios";
 
+
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+
+  baseURL: "/api/v1",
+
+  headers: {
+
+    "Accept": "application/json",
+
+    "Content-Type": "application/json",
+
+  },
+
 });
 
-//  adding token to every request
+
+
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
+
+  const token = localStorage.getItem("accessToken");
+
   if (token) {
+
     config.headers.Authorization = `Bearer ${token}`;
+
   }
+
+  config.headers['ngrok-skip-browser-warning'] = 'true';
+
   return config;
+
 });
 
-//  signupUser
-export const signupUser = async (userData: unknown) => {
-  const { data } = await api.post("/users", userData);
-  return data;
-};
 
-//  loginUser
-export const loginUser = async ({ email, password }: { email: string; password: string }) => {
-  try {
-    const { data: users } = await api.get("/users", {
-      params: { email },
-    });
 
-    if (users.length > 0) {
-      const user = users[0];
-      if (user.password === password) {
-        return user;
-      } else {
-        throw new Error("كلمة المرور غير صحيحة");
+api.interceptors.response.use(
+
+  (response) => response,
+
+  async (error) => {
+
+    const originalRequest = error.config;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+
+      originalRequest._retry = true;
+
+      try {
+
+        const refresh = localStorage.getItem("refreshToken");
+
+        const { data } = await axios.post("/api/v1/Auth/token/refresh",
+
+          { refreshToken: refresh },
+
+          { headers: { 'ngrok-skip-browser-warning': 'true' } }
+
+        );
+
+        localStorage.setItem("accessToken", data.accessToken);
+
+        localStorage.setItem("refreshToken", data.refreshToken);
+
+        originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+
+        return api(originalRequest);
+
+      } catch (err) {
+
+        localStorage.clear();
+
+        window.location.href = "/login";
+
+        return Promise.reject(err);
+
       }
+
     }
 
-    throw new Error("البريد الإلكتروني غير موجود");
-  } catch (error: any) {
-    console.error("Login Error:", error); 
-    const errorMessage = error.response?.data?.message || error.message || "حدث خطأ ما";
-    throw new Error(errorMessage);
+    return Promise.reject(error);
+
   }
+
+);
+
+
+
+export const signupUser = async (userData: any) => {
+
+  const { data } = await api.post("/Auth/register-student", userData);
+
+  return data;
+
 };
 
-export const getUserByEmail = async (email: string) => {
-  const { data } = await api.get("/users", { params: { email } });
+
+
+export const loginUser = async (credentials: { email: string; password: any }) => {
+
+  const { data } = await api.post("/Auth/login", {
+
+    email: credentials.email,
+
+    password: credentials.password,
+
+  });
+
+  if (data.accessToken) {
+
+    localStorage.setItem("accessToken", data.accessToken);
+
+    localStorage.setItem("refreshToken", data.refreshToken);
+
+  }
+
   return data;
+
 };
 
-export const updatePassword = async (userId: string, password: string) => {
-  const { data } = await api.patch(`/users/${userId}`, { password });
+
+
+export const refreshToken = async () => {
+
+  const refresh = localStorage.getItem("refreshToken");
+
+  const { data } = await api.post("/Auth/token/refresh", { refreshToken: refresh });
+
   return data;
+
+};
+
+
+
+export const logoutUser = async () => {
+
+  try {
+
+    await api.post("/Auth/logout");
+
+  } finally {
+
+    localStorage.clear();
+
+  }
+
+};
+
+
+
+export const forgotPassword = async (email: string) => {
+
+  const { data } = await api.post("/Auth/forgot-password", { Email: email });
+
+  return data;
+
+};
+
+
+
+export const resetPassword = async (resetData: { Email: string; Token: string; NewPassword: string }) => {
+
+  const { data } = await api.post("/Auth/reset-password", {
+
+    Email: resetData.Email,
+
+    Token: resetData.Token,
+
+    NewPassword: resetData.NewPassword
+
+  });
+
+  return data;
+
+};
+
+
+
+export const changePassword = async (passwordData: { CurrentPassword: string; NewPassword: string }) => {
+
+  const { data } = await api.post("/Auth/change-password", passwordData);
+
+  return data;
+
+};
+
+
+
+export const createChatSession = async (title: string) => {
+
+  const { data } = await api.post("/sessions", JSON.stringify(title), {
+
+    headers: { "Content-Type": "application/json" },
+
+  });
+
+  return data;
+
+};
+
+
+
+export const uploadDocument = async (file: File, sessionId: string) => {
+
+  const formData = new FormData();
+
+  formData.append("file", file);
+
+  const { data } = await api.post(`/documents/upload`, formData, {
+
+    params: { sessionId },
+
+    headers: { "Content-Type": "multipart/form-data" },
+
+  });
+
+  return data;
+
+};
+
+
+
+export const getStudentDocument = async () => {
+
+  const { data } = await api.get("/documents/GetByStudent");
+
+  return data;
+
+};
+
+
+
+export const deleteStudentDocument = async () => {
+
+  const { data } = await api.delete("/documents");
+
+  return data;
+
+};
+
+
+
+export const updateStudentProfile = async (id: string, payload: any) => {
+
+  const response = await api.put(`/students/${id}`, payload);
+
+  return response.data;
+
+};
+
+
+
+export const getStudentDashboard = async () => {
+
+  const { data } = await api.get("/students/GetStudentDashboard");
+
+  return data as {
+
+    totalDocuments: number;
+
+    totalReviews: number;
+
+    averageScore: number;
+
+    progress: { date: string; score: number }[];
+
+  };
+
+};
+
+
+
+export const getAllStudents = async () => {
+
+  const { data } = await api.get("/students");
+
+  return data;
+
 };

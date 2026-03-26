@@ -4,9 +4,9 @@ import Landing from "./pages/Landing";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import Portfolio from "./pages/Portfolio";
 import Settings from "./pages/Settings";
 import ForgotPassword from "./pages/ForgotPassword";
+import Analytical from "./pages/Analytical";
 
 function App() {
   const queryClient = new QueryClient();
@@ -19,7 +19,7 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/Analytical" element={<Analytical />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Landing />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />

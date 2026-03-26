@@ -1,47 +1,24 @@
 import React from "react";
-import {
-  User,
-  Mail,
-  Hash,
-  BookOpen,
-  GraduationCap,
-  Calendar,
-  Edit3,
-} from "lucide-react";
+import { User, Mail, Edit3 } from "lucide-react";
 
 export default function ProfileInfoSection({ user, onEdit }: any) {
   if (!user) return null;
 
   const infoFields = [
     {
-      label: "الاسم الكامل",
-      value: user.name,
+      label: "الاسم الأول",
+      value: user.firstName,
+      icon: <User className="w-5 h-5" />,
+    },
+    {
+      label: "اسم العائلة",
+      value: user.lastName,
       icon: <User className="w-5 h-5" />,
     },
     {
       label: "البريد الإلكتروني",
       value: user.email,
       icon: <Mail className="w-5 h-5" />,
-    },
-    {
-      label: "رقم الطالب",
-      value: user.studentId,
-      icon: <Hash className="w-5 h-5" />,
-    },
-    {
-      label: "التخصص",
-      value: user.major,
-      icon: <BookOpen className="w-5 h-5" />,
-    },
-    {
-      label: "الكلية",
-      value: user.college,
-      icon: <GraduationCap className="w-5 h-5" />,
-    },
-    {
-      label: "سنة التخرج",
-      value: user.graduationYear,
-      icon: <Calendar className="w-5 h-5" />,
     },
   ];
 
@@ -53,7 +30,7 @@ export default function ProfileInfoSection({ user, onEdit }: any) {
             البيانات الشخصية
           </h2>
           <p className="text-xs md:text-sm text-gray-500 mt-1 font-medium">
-            إدارة معلوماتك الشخصية والأكاديمية
+            إدارة معلوماتك الشخصية الأساسية للحساب
           </p>
         </div>
 

@@ -4,13 +4,13 @@ import { useNavigate } from "react-router-dom";
 
 interface LoginFormProps {
   formData: any;
-  errors: any;
+  errors: Record<string, string>;
   showPassword: boolean;
   setShowPassword: (val: boolean) => void;
   rememberMe: boolean;
   setRememberMe: (val: boolean) => void;
   isPending: boolean;
-  handleChange: (field: any, value: string) => void;
+  handleChange: (field: string, value: string) => void;
   handleSubmit: (e: React.FormEvent) => void;
 }
 

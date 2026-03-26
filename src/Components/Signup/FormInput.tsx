@@ -4,7 +4,7 @@ interface FormInputProps {
   id: string;
   name: string;
   type: string;
-  value: string;
+  value: string | number;
   placeholder: string;
   error?: string;
   icon?: React.ReactNode;

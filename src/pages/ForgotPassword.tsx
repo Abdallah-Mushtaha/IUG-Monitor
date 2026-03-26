@@ -5,6 +5,8 @@ import { EmailStep } from "../Components/ForgotPassword/EmailStep";
 import { VerificationStep } from "../Components/ForgotPassword/VerificationStep";
 import { ResetStep } from "../Components/ForgotPassword/ResetStep";
 import { SuccessStep } from "../Components/ForgotPassword/SuccessStep";
+import Header from "../Components/sharedComponents/Header";
+import LoginSidebar from "../Components/Login/LoginSidebar";
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
@@ -12,59 +14,79 @@ export default function ForgotPassword() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-blue-50 to-white flex flex-col"
+      className="h-screen w-full bg-white flex flex-col lg:flex-row-reverse overflow-hidden font-sans"
       dir="rtl"
     >
-      <header className="bg-white border-b border-gray-200 py-4">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-2">
-          <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-            <span className="text-white font-bold text-lg">IUG</span>
+      <LoginSidebar />
+
+      <div className="w-full lg:w-[60%] flex flex-col bg-[#fdfdfd] h-full overflow-y-auto scrollbar-hide">
+        <Header />
+
+        <div className="flex-1 flex items-start lg:items-center justify-center p-4 sm:p-6 lg:p-8">
+          <div className="w-full max-w-[480px]">
+            <div className="mb-6">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">
+                {logic.step === "email" && "استعادة الحساب"}
+                {logic.step === "verification" && "تأكيد الرمز"}
+                {logic.step === "reset" && "كلمة مرور جديدة"}
+                {logic.step === "success" && "تم التغيير بنجاح"}
+              </h2>
+              <div className="h-1 w-10 bg-blue-600 rounded-full mt-1"></div>
+            </div>
+
+            <div className="mb-10">
+              <StepsProgress step={logic.step} />
+            </div>
+
+            <div className="relative">
+              {logic.step === "email" && (
+                <EmailStep
+                  email={logic.email}
+                  setEmail={logic.setEmail}
+                  onSubmit={logic.handleEmailSubmit}
+                  error={logic.errors.email}
+                  isLoading={logic.isLoading}
+                />
+              )}
+
+              {logic.step === "verification" && (
+                <VerificationStep
+                  code={logic.verificationCode}
+                  setCode={logic.setVerificationCode}
+                  onSubmit={logic.handleVerificationSubmit}
+                  error={logic.errors.verification}
+                  generatedCode={logic.generatedCode}
+                />
+              )}
+
+              {logic.step === "reset" && (
+                <ResetStep
+                  newPass={logic.newPassword}
+                  setNewPass={logic.setNewPassword}
+                  confirmPass={logic.confirmPassword}
+                  setConfirmPass={logic.setConfirmPassword}
+                  onSubmit={logic.handlePasswordReset}
+                  errors={logic.errors}
+                  isLoading={logic.isLoading}
+                />
+              )}
+
+              {logic.step === "success" && (
+                <SuccessStep onLogin={() => navigate("/login")} />
+              )}
+            </div>
+
+            {logic.step !== "success" && (
+              <div className="mt-8 pt-6 border-t border-slate-100 text-center">
+                <button
+                  onClick={() => navigate("/login")}
+                  className="text-sm font-bold text-slate-400 hover:text-blue-600 transition-all flex items-center justify-center gap-2 mx-auto"
+                >
+                  <span>العودة لتسجيل الدخول</span>
+                </button>
+              </div>
+            )}
           </div>
-          <span className="text-xl font-bold text-gray-900">
-            IUG Research Monitor
-          </span>
-        </div>
-      </header>
-
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
-          <StepsProgress step={logic.step} />
-
-          {logic.step === "email" && (
-            <EmailStep
-              email={logic.email}
-              setEmail={logic.setEmail}
-              onSubmit={logic.handleEmailSubmit}
-              error={logic.errors.email}
-              isLoading={logic.isLoading}
-            />
-          )}
-
-          {logic.step === "verification" && (
-            <VerificationStep
-              code={logic.verificationCode}
-              setCode={logic.setVerificationCode}
-              onSubmit={logic.handleVerificationSubmit}
-              error={logic.errors.verification}
-              generatedCode={logic.generatedCode}
-            />
-          )}
-
-          {logic.step === "reset" && (
-            <ResetStep
-              newPass={logic.newPassword}
-              setNewPass={logic.setNewPassword}
-              confirmPass={logic.confirmPassword}
-              setConfirmPass={logic.setConfirmPassword}
-              onSubmit={logic.handlePasswordReset}
-              errors={logic.errors}
-              isLoading={logic.isLoading}
-            />
-          )}
-
-          {logic.step === "success" && (
-            <SuccessStep onLogin={() => navigate("/login")} />
-          )}
         </div>
       </div>
     </div>

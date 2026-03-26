@@ -1,95 +1,46 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { useMutation } from "@tanstack/react-query";
-import { SignJWT } from "jose";
-import { validateLoginForm } from "../utils/validationUtils";
+import { AlertCircle } from "lucide-react";
 import Header from "../Components/sharedComponents/Header";
 import LoginFooter from "../Components/Login/LoginFooter";
-import { loginUser } from "../api/axios";
 import LoginForm from "../Components/Login/LoginForm";
-import LoginError from "../Components/Login/LoginError";
+import LoginSidebar from "../Components/Login/LoginSidebar";
+import { useLogin } from "../hooks/useLogin";
 
 export default function Login() {
-  const navigate = useNavigate();
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
-  const [formData, setFormData] = useState({ email: "", password: "" });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    const savedEmail = localStorage.getItem("rememberedEmail");
-    if (savedEmail) {
-      setFormData((prev) => ({ ...prev, email: savedEmail }));
-      setRememberMe(true);
-    }
-  }, []);
-
-  const mutation = useMutation({
-    mutationFn: loginUser,
-    onSuccess: async (data) => {
-      const secret = new TextEncoder().encode(
-        "your-256-bit-secret-key-here-minimum-32-chars",
-      );
-      const token = await new SignJWT({
-        id: data.id,
-        email: data.email,
-        name: data.name,
-      })
-        .setProtectedHeader({ alg: "HS256" })
-        .setIssuedAt()
-        .setExpirationTime("24h")
-        .sign(secret);
-
-      if (rememberMe) {
-        localStorage.setItem("rememberedEmail", formData.email);
-      } else {
-        localStorage.removeItem("rememberedEmail");
-      }
-
-      localStorage.setItem("token", token);
-      navigate("/dashboard");
-    },
-  });
-
-  const handleChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: "" }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const { isValid, errors: validationErrors } = validateLoginForm(formData);
-    if (!isValid) {
-      setErrors(validationErrors);
-      return;
-    }
-    mutation.mutate(formData);
-  };
+  const {
+    formData,
+    errors,
+    showPassword,
+    setShowPassword,
+    rememberMe,
+    setRememberMe,
+    mutation,
+    handleChange,
+    handleSubmit,
+    getErrorMessage,
+  } = useLogin();
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-blue-50 to-white flex flex-col text-right"
+      className="h-screen w-full bg-white flex flex-col lg:flex-row-reverse overflow-hidden font-sans"
       dir="rtl"
     >
-      <Header />
-      <div className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
-          <div className="bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2 text-center">
-              تسجيل الدخول
-            </h1>
-            <p className="text-center text-gray-600 mb-8">
-              أهلاً بعودتك! يرجى تسجيل الدخول إلى حسابك
-            </p>
+      <LoginSidebar />
+      <div className="w-full lg:w-[60%] flex flex-col bg-[#fdfdfd] h-full overflow-y-auto scrollbar-hide">
+        <Header />
+        <div className="flex-1 flex items-start lg:items-center justify-center p-4 sm:p-6 lg:p-8">
+          <div className="w-full max-w-[450px]">
+            <div className="mb-6">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">
+                تسجيل الدخول
+              </h2>
+              <div className="h-1 w-10 bg-blue-600 rounded-full mt-1"></div>
+            </div>
 
             {mutation.isError && (
-              <LoginError
-                message={
-                  mutation.error instanceof Error
-                    ? mutation.error.message
-                    : "خطأ في تسجيل الدخول"
-                }
-              />
+              <div className="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 rounded-xl flex items-center gap-2 text-xs animate-in fade-in duration-300">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <p>{getErrorMessage(mutation.error)}</p>
+              </div>
             )}
 
             <LoginForm
@@ -104,7 +55,9 @@ export default function Login() {
               handleSubmit={handleSubmit}
             />
 
-            <LoginFooter />
+            <div className="mt-6 border-t border-slate-100 pt-6 pb-12 lg:pb-0">
+              <LoginFooter />
+            </div>
           </div>
         </div>
       </div>
