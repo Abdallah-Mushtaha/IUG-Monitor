@@ -2,20 +2,27 @@ import axios from "axios";
 
 
 
+// export const api = axios.create({
+
+//   baseURL: "/api/v1",
+
+//   headers: {
+
+//     "Accept": "application/json",
+
+//     "Content-Type": "application/json",
+
+//   },
+
+// });
+
 export const api = axios.create({
-
-  baseURL: "/api/v1",
-
+  baseURL: import.meta.env.VITE_API_BASE_URL || "https://iug-research-monitor.runasp.net/api/v1",
   headers: {
-
     "Accept": "application/json",
-
     "Content-Type": "application/json",
-
   },
-
 });
-
 
 
 api.interceptors.request.use((config) => {
@@ -50,15 +57,13 @@ api.interceptors.response.use(
 
       try {
 
-        const refresh = localStorage.getItem("refreshToken");
-
-        const { data } = await axios.post("/api/v1/Auth/token/refresh",
-
-          { refreshToken: refresh },
-
-          { headers: { 'ngrok-skip-browser-warning': 'true' } }
-
-        );
+     const refresh = localStorage.getItem("refreshToken");
+  const fullBaseUrl = import.meta.env.VITE_API_BASE_URL || "https://iug-research-monitor.runasp.net/api/v1";
+  
+  const { data } = await axios.post(`${fullBaseUrl}/Auth/token/refresh`, 
+    { refreshToken: refresh },
+    { headers: { 'ngrok-skip-browser-warning': 'true' } }
+  );
 
         localStorage.setItem("accessToken", data.accessToken);
 
