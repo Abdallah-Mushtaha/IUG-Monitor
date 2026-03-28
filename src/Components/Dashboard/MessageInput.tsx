@@ -1,5 +1,5 @@
-import { Send, Upload } from "lucide-react";
-import { useRef } from "react";
+import { Send, Upload, Square } from "lucide-react";
+import { useRef, useEffect } from "react";
 
 interface MessageInputProps {
   inputValue: string;
@@ -17,54 +17,93 @@ export default function MessageInput({
   onFileUpload,
 }: MessageInputProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = "auto";
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+    }
+  }, [inputValue]);
 
   const handleFileClick = () => {
     fileInputRef.current?.click();
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      onSendMessage(e as any);
+    }
+  };
+
   return (
-    <div className="border-t border-gray-200 bg-white p-4 sm:p-6 lg:p-8">
-      <form onSubmit={onSendMessage} className="flex gap-3">
-        <label className="relative">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pdf,.docx,.doc"
-            onChange={onFileUpload}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={handleFileClick}
-            className="p-2 sm:p-3 hover:bg-gray-100 rounded-lg transition text-gray-600 hover:text-blue-600"
-            title="رفع ملف"
-          >
-            <Upload className="w-5 h-5 sm:w-6 sm:h-6" />
-          </button>
-        </label>
-
-        <input
-          type="text"
-          value={inputValue}
-          onChange={(e) => onInputChange(e.target.value)}
-          placeholder="اطرح سؤالاً أو صف ما تريد من التحليل..."
-          disabled={isLoading}
-          className="flex-1 px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-blue-500 focus:outline-none bg-gray-50 disabled:bg-gray-100 disabled:text-gray-500 text-sm sm:text-base"
-        />
-
-        <button
-          type="submit"
-          disabled={isLoading || !inputValue.trim()}
-          className="p-2 sm:p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:bg-blue-400 disabled:cursor-not-allowed"
-          title="إرسال"
+    <div className="w-full bg-white p-4 sm:p-6 lg:p-8">
+      <div className="max-w-4xl mx-auto">
+        <form
+          onSubmit={onSendMessage}
+          className="relative flex flex-col bg-gray-50 rounded-2xl p-2 transition-all duration-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100 shadow-sm"
         >
-          <Send className="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
-      </form>
+          <textarea
+            ref={textareaRef}
+            rows={1}
+            value={inputValue}
+            onChange={(e) => onInputChange(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="أرسل رسالة..."
+            disabled={isLoading && !inputValue}
+            autoFocus={false}
+            dir="rtl"
+            className="w-full bg-transparent border-none py-3 px-4 text-gray-700 placeholder-gray-400 text-sm sm:text-base resize-none overflow-y-auto min-h-[48px] focus:outline-none focus:ring-0 focus:border-none focus-visible:outline-none "
+          />
 
-      <p className="text-xs sm:text-sm text-gray-500 mt-3">
-        ✓ يمكنك رفع ملفات PDF أو DOCX للتحليل الفوري
-      </p>
+          <div className="flex items-center justify-between mt-1 px-2 pb-1">
+            <div className="flex items-center">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,.docx,.doc"
+                onChange={onFileUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={handleFileClick}
+                disabled={isLoading}
+                className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                title="رفع ملف"
+              >
+                <Upload className="w-5 h-5" />
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              disabled={!isLoading && !inputValue.trim()}
+              className={`flex items-center justify-center p-2.5 rounded-xl transition-all active:scale-95 shadow-sm ${
+                isLoading
+                  ? "bg-red-500 hover:bg-red-600 text-white cursor-pointer"
+                  : "bg-blue-600 hover:bg-blue-700 text-white disabled:bg-gray-200 disabled:text-gray-400"
+              }`}
+            >
+              {isLoading ? (
+                <Square className="w-5 h-5 fill-current" />
+              ) : (
+                <Send className="w-5 h-5 rtl:rotate-180" />
+              )}
+            </button>
+          </div>
+        </form>
+        <div className="flex items-center gap-2 mt-3 px-4 justify-center">
+          <p className="text-[10px] sm:text-xs text-gray-400 font-light">
+            استخدم{" "}
+            <kbd className="font-sans px-1 bg-gray-100 rounded">
+              Shift + Enter
+            </kbd>{" "}
+            لسطر جديد
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

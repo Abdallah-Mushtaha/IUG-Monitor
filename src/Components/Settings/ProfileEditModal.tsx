@@ -17,7 +17,7 @@ export default function ProfileEditModal({
         <div className="relative p-6 md:p-8 border-b border-gray-50 bg-gradient-to-br from-white to-gray-50/50">
           <button
             onClick={onClose}
-            className="absolute left-4 top-4 md:left-6 md:top-6 p-2 rounded-full hover:bg-gray-100 text-gray-400"
+            className="absolute left-4 top-4 md:left-6 md:top-6 p-2 rounded-full hover:bg-gray-100 text-gray-400 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -101,14 +101,14 @@ export default function ProfileEditModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full md:flex-1 bg-gray-100 text-gray-600 py-3.5 rounded-2xl font-bold hover:bg-gray-200"
+                className="w-full md:flex-1 bg-gray-100 text-gray-600 py-3.5 rounded-2xl font-bold hover:bg-gray-200 cursor-pointer"
               >
                 إلغاء
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="w-full md:flex-[2] bg-blue-600 text-white py-3.5 rounded-2xl font-bold shadow-lg disabled:opacity-50"
+                className="w-full md:flex-[2] bg-blue-600 text-white py-3.5 rounded-2xl font-bold shadow-lg disabled:opacity-50 cursor-pointer"
               >
                 {isSaving ? "جاري الحفظ..." : "حفظ التغييرات"}
               </button>

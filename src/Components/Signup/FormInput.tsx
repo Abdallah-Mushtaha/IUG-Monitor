@@ -54,7 +54,7 @@ const FormInput: React.FC<FormInputProps> = ({
           <button
             type="button"
             onClick={onIconRightClick}
-            className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+            className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
           >
             {iconRight}
           </button>

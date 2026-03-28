@@ -1,5 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { updateStudentProfile, getAllStudents } from "../api/axios";
+import {
+  updateStudentProfile,
+  getAllStudents,
+  getStudentById,
+} from "../api/axios";
 import { jwtDecode } from "jwt-decode";
 
 export function useUser() {
@@ -13,19 +17,22 @@ export function useUser() {
       const decoded: any = jwtDecode(token);
       const userEmail = decoded.email || decoded.unique_name || decoded.name;
 
-      console.log(" Fetching data for email:", userEmail);
+      console.log("Fetching data for email:", userEmail);
 
       const allStudents = await getAllStudents();
       const currentUser = allStudents.find((s: any) => s.email === userEmail);
 
       if (currentUser) {
-        console.log("✅ User found in database:", currentUser);
-        localStorage.setItem("activeStudentId", currentUser.id);
+        console.log(" User found in database:", currentUser);
+
+        const fullProfile = await getStudentById(currentUser.id);
+
+        localStorage.setItem("activeStudentId", fullProfile.id);
 
         return {
           ...decoded,
-          ...currentUser,
-          studentId: currentUser.id,
+          ...fullProfile,
+          studentId: fullProfile.id,
         };
       }
 
@@ -41,30 +48,19 @@ export function useUser() {
     queryKey: ["user"],
     queryFn: fetchUserData,
     staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 10,
+    retry: false,
   });
-
-  const setCorrectStudentId = (id: string) => {
-    localStorage.setItem("activeStudentId", id);
-    queryClient.invalidateQueries({ queryKey: ["user"] });
-  };
 
   const updateProfileMutation = useMutation({
     mutationFn: async (updatedData: any) => {
-      const targetId = userQuery.data?.id;
-
-      console.log(" Sending PUT request to ID:", targetId);
-      console.log(" Payload:", updatedData);
-
-      if (!targetId) throw new Error("Student ID (targetId) is missing");
-
+      const targetId =
+        userQuery.data?.id || localStorage.getItem("activeStudentId");
+      if (!targetId) throw new Error("Student ID is missing");
       return await updateStudentProfile(targetId, updatedData);
     },
     onSuccess: () => {
-      console.log(" Profile updated successfully!");
       queryClient.invalidateQueries({ queryKey: ["user"] });
-    },
-    onError: (error: any) => {
-      console.error(" Mutation Error:", error);
     },
   });
 
@@ -72,6 +68,6 @@ export function useUser() {
     user: userQuery.data,
     updateProfile: updateProfileMutation.mutateAsync,
     isSaving: updateProfileMutation.isPending,
-    setCorrectStudentId,
+    isLoading: userQuery.isLoading,
   };
 }

@@ -179,13 +179,9 @@ export const resetPassword = async (resetData: { Email: string; Token: string; N
 
 
 export const changePassword = async (passwordData: { CurrentPassword: string; NewPassword: string }) => {
-
   const { data } = await api.post("/Auth/change-password", passwordData);
-
   return data;
-
 };
-
 
 
 export const createChatSession = async (title: string) => {
@@ -202,7 +198,7 @@ export const createChatSession = async (title: string) => {
 
 
 
-export const uploadDocument = async (file: File, sessionId: string) => {
+export const uploadDocument = async (file: File, sessionId: string,signal?: AbortSignal) => {
 
   const formData = new FormData();
 
@@ -213,6 +209,7 @@ export const uploadDocument = async (file: File, sessionId: string) => {
     params: { sessionId },
 
     headers: { "Content-Type": "multipart/form-data" },
+    signal
 
   });
 
@@ -278,4 +275,25 @@ export const getAllStudents = async () => {
 
   return data;
 
+};
+
+export const getAllSessions = async () => {
+  const { data } = await api.get("/sessions");
+  return data;
+};
+
+export const getSessionVersions = async (sessionId: string) => {
+  const { data } = await api.get(`/sessions/${sessionId}/versions`);
+  return data;
+};
+export const getStudentById = async (id: string) => {
+  const { data } = await api.get(`/students/${id}`);
+  return data;
+};
+export const sendMessageToChat = async (message: string,signal?: AbortSignal) => {
+  const { data } = await api.post(`/sessions/send-message`, JSON.stringify(message), {
+    headers: { "Content-Type": "application/json" },
+    signal
+  });
+  return data;
 };

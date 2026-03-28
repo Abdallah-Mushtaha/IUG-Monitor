@@ -10,7 +10,7 @@ export function SidebarToggle({
   return (
     <button
       onClick={onClick}
-      className="md:hidden p-2 hover:bg-gray-100 rounded-lg transition"
+      className="md:hidden p-2 hover:bg-gray-100 rounded-lg transition cursor-pointer"
     >
       {isOpen ? (
         <X className="w-6 h-6 text-gray-700" />

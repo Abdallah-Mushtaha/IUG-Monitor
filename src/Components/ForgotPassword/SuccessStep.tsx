@@ -6,7 +6,7 @@ export const SuccessStep = ({ onLogin }: { onLogin: () => void }) => (
     <h1 className="text-2xl font-bold mb-4">تم التغيير!</h1>
     <button
       onClick={onLogin}
-      className="w-full bg-blue-600 text-white py-3 rounded-lg"
+      className="w-full bg-blue-600 text-white py-3 rounded-lg cursor-pointer"
     >
       دخول الآن
     </button>

@@ -6,7 +6,8 @@ import { VerificationStep } from "../Components/ForgotPassword/VerificationStep"
 import { ResetStep } from "../Components/ForgotPassword/ResetStep";
 import { SuccessStep } from "../Components/ForgotPassword/SuccessStep";
 import Header from "../Components/sharedComponents/Header";
-import LoginSidebar from "../Components/Login/LoginSidebar";
+import AuthSidebar from "../Components/sharedComponents/AuthSidebar";
+import { motion } from "framer-motion";
 
 export default function ForgotPassword() {
   const navigate = useNavigate();
@@ -17,7 +18,11 @@ export default function ForgotPassword() {
       className="h-screen w-full bg-white flex flex-col lg:flex-row-reverse overflow-hidden font-sans"
       dir="rtl"
     >
-      <LoginSidebar />
+      <AuthSidebar
+        title="استعادة الوصول لحسابك الأكاديمي"
+        description="لا تقلق، سنساعدك في استعادة حسابك خلال دقائق بسيطة وآمنة."
+        highlightIndex={1}
+      />
 
       <div className="w-full lg:w-[60%] flex flex-col bg-[#fdfdfd] h-full overflow-y-auto scrollbar-hide">
         <Header />
@@ -60,15 +65,26 @@ export default function ForgotPassword() {
               )}
 
               {logic.step === "reset" && (
-                <ResetStep
-                  newPass={logic.newPassword}
-                  setNewPass={logic.setNewPassword}
-                  confirmPass={logic.confirmPassword}
-                  setConfirmPass={logic.setConfirmPassword}
-                  onSubmit={logic.handlePasswordReset}
-                  errors={logic.errors}
-                  isLoading={logic.isLoading}
-                />
+                <motion.div
+                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{
+                    duration: 0.6,
+                    ease: [0.2, 0.65, 0.3, 0.9],
+                    delay: 0.1,
+                  }}
+                  className="w-full max-w-[420px]"
+                >
+                  <ResetStep
+                    newPass={logic.newPassword}
+                    setNewPass={logic.setNewPassword}
+                    confirmPass={logic.confirmPassword}
+                    setConfirmPass={logic.setConfirmPassword}
+                    onSubmit={logic.handlePasswordReset}
+                    errors={logic.errors}
+                    isLoading={logic.isLoading}
+                  />
+                </motion.div>
               )}
 
               {logic.step === "success" && (
@@ -80,7 +96,7 @@ export default function ForgotPassword() {
               <div className="mt-8 pt-6 border-t border-slate-100 text-center">
                 <button
                   onClick={() => navigate("/login")}
-                  className="text-sm font-bold text-slate-400 hover:text-blue-600 transition-all flex items-center justify-center gap-2 mx-auto"
+                  className="text-sm font-bold text-slate-400 hover:text-blue-600 transition-all flex items-center justify-center gap-2 mx-auto cursor-pointer"
                 >
                   <span>العودة لتسجيل الدخول</span>
                 </button>

@@ -47,7 +47,7 @@ export function NavItem({
   return (
     <button
       onClick={onClick}
-      className={`${baseStyles} ${variant === "danger" ? dangerStyles : activeStyles}`}
+      className={`${baseStyles} ${variant === "danger" ? dangerStyles : activeStyles} cursor-pointer`}
     >
       {content}
     </button>

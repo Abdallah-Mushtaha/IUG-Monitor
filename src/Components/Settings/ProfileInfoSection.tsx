@@ -1,8 +1,20 @@
-import React from "react";
-import { User, Mail, Edit3 } from "lucide-react";
+import React, { useState } from "react";
+import {
+  User,
+  Mail,
+  Edit3,
+  ChevronDown,
+  ChevronUp,
+  UserCircle,
+} from "lucide-react";
+import ProfileInfoSkeleton from "./ProfileInfoSkeleton";
 
 export default function ProfileInfoSection({ user, onEdit }: any) {
-  if (!user) return null;
+  const [isExpanded, setIsExpanded] = useState(true);
+
+  if (!user) {
+    return <ProfileInfoSkeleton />;
+  }
 
   const infoFields = [
     {
@@ -23,48 +35,74 @@ export default function ProfileInfoSection({ user, onEdit }: any) {
   ];
 
   return (
-    <section className="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden mb-8 transition-all hover:shadow-md">
-      <div className="p-6 md:p-8 border-b border-gray-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-l from-white to-gray-50/50">
-        <div>
-          <h2 className="text-lg md:text-xl font-bold text-gray-800">
-            البيانات الشخصية
-          </h2>
-          <p className="text-xs md:text-sm text-gray-500 mt-1 font-medium">
-            إدارة معلوماتك الشخصية الأساسية للحساب
-          </p>
-        </div>
-
-        <button
-          onClick={onEdit}
-          className="w-full md:w-auto flex items-center justify-center gap-2 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white px-5 py-2.5 rounded-2xl transition-all duration-300 font-bold active:scale-95 group"
-        >
-          <Edit3 className="w-4 h-4 transition-transform group-hover:rotate-12" />
-          <span className="text-sm md:text-base">تعديل البيانات</span>
-        </button>
-      </div>
-
-      <div className="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-10">
-        {infoFields.map((field, index) => (
-          <div key={index} className="flex items-start gap-4 group">
-            <div className="p-3 bg-gray-50 rounded-2xl text-gray-400 group-hover:bg-blue-50 group-hover:text-blue-500 transition-colors duration-300">
-              {field.icon}
-            </div>
-            <div className="space-y-1">
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">
-                {field.label}
-              </p>
-              <p className="text-base font-bold text-gray-800 break-all">
-                {field.value || "---"}
-              </p>
-            </div>
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition-all mb-6">
+      <button
+        onClick={() => setIsExpanded(!isExpanded)}
+        className="w-full bg-gray-50/50 px-6 py-5 flex items-center justify-between hover:bg-gray-50 transition-colors cursor-pointer"
+      >
+        <div className="flex items-center gap-4 text-right">
+          <div
+            className={`p-2 rounded-lg transition-colors ${isExpanded ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-600"}`}
+          >
+            <UserCircle className="w-5 h-5" />
           </div>
-        ))}
-      </div>
+          <div>
+            <h3 className="text-md font-bold text-gray-900">
+              البيانات الشخصية
+            </h3>
+            <p className="text-xs text-gray-500">إدارة معلوماتك الأساسية</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          {isExpanded ? (
+            <ChevronUp className="w-5 h-5 text-gray-400" />
+          ) : (
+            <ChevronDown className="w-5 h-5 text-gray-400" />
+          )}
+        </div>
+      </button>
 
-      <div className="px-8 py-4 bg-gray-50/50 text-gray-400 text-xs flex items-center gap-2 border-t border-gray-50">
-        <span className="w-1.5 h-1.5 bg-green-400 rounded-full"></span>
-        آخر تحديث لبياناتك كان في {new Date().toLocaleDateString("ar-EG")}
+      <div
+        className={`transition-all duration-300 ease-in-out overflow-hidden ${isExpanded ? "max-h-[600px] opacity-100" : "max-h-0 opacity-0"}`}
+      >
+        <div className="p-6 border-t border-gray-100">
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8"
+            dir="rtl"
+          >
+            {infoFields.map((field, index) => (
+              <div key={index} className="flex items-start gap-4 group">
+                <div className="p-3 bg-gray-50 rounded-xl text-gray-400 group-hover:bg-blue-50 group-hover:text-blue-500 transition-colors duration-300">
+                  {field.icon}
+                </div>
+                <div className="space-y-1 text-right">
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                    {field.label}
+                  </p>
+                  <p className="text-sm font-bold text-gray-800 break-all">
+                    {field.value || "---"}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-50">
+            <div className="flex items-center gap-2 text-[11px] text-gray-400 order-2 md:order-1">
+              <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
+              آخر تحديث: {new Date().toLocaleDateString("ar-EG")}
+            </div>
+
+            <button
+              onClick={onEdit}
+              className="w-full md:w-auto flex items-center justify-center gap-2 bg-blue-600 text-white hover:bg-blue-700 px-6 py-2.5 rounded-xl transition-all duration-300 font-bold active:scale-95 group cursor-pointer shadow-lg shadow-blue-100 order-1 md:order-2 text-sm"
+            >
+              <Edit3 className="w-4 h-4" />
+              تعديل البيانات
+            </button>
+          </div>
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

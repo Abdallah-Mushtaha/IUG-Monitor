@@ -3,16 +3,19 @@ import ChatHeader from "../Components/Dashboard/ChatHeader";
 import MessagesList from "../Components/Dashboard/MessagesList";
 import MessageInput from "../Components/Dashboard/MessageInput";
 import { useDashboardLogic } from "../hooks/useDashboardLogic";
-import { useUser } from "../hooks/useUser";
+import { SessionModal } from "../Components/Dashboard/SessionModal";
+import { DashboardProvider } from "../contexts/DashboardContext";
 
-export default function Dashboard() {
-  const { user: userData } = useUser();
-
+function DashboardContent() {
   const {
+    user,
     sidebarOpen,
     setSidebarOpen,
     chatSessions,
     messages,
+    isModalOpen,
+    setIsModalOpen,
+    currentSessionId,
     isLoading,
     inputValue,
     setInputValue,
@@ -28,18 +31,34 @@ export default function Dashboard() {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         chatSessions={chatSessions}
-        onNewChat={handleNewChat}
         onSelectChat={handleSelectChat}
-        onDeleteChat={() => {}}
+        onNewChat={() => {
+          setSidebarOpen(false);
+          setIsModalOpen(true);
+        }}
+        currentSessionId={currentSessionId}
+        isLoading={isLoading}
       />
+
+      <SessionModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSubmit={handleNewChat}
+        isLoading={isLoading}
+      />
+
       <div className="flex-1 flex flex-col">
         <ChatHeader
-          userName={userData?.firstName || ""}
+          userName={user?.firstName || ""}
           sidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
         />
         <main className="flex-1 flex flex-col overflow-hidden px-4 sm:px-0">
-          <MessagesList messages={messages} isLoading={isLoading} />
+          <MessagesList
+            messages={messages}
+            isLoading={isLoading}
+            isModalOpen={isModalOpen}
+          />
           <MessageInput
             inputValue={inputValue}
             isLoading={isLoading}
@@ -50,5 +69,13 @@ export default function Dashboard() {
         </main>
       </div>
     </div>
+  );
+}
+
+export default function Dashboard() {
+  return (
+    <DashboardProvider>
+      <DashboardContent />
+    </DashboardProvider>
   );
 }

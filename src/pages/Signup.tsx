@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
@@ -6,8 +6,10 @@ import { signupUser } from "../api/axios";
 import { validateSignupForm } from "../utils/validationUtils";
 import Header from "../Components/sharedComponents/Header";
 import SignupFooter from "../Components/Signup/SignupFooter";
-import SignupSidebar from "../Components/Signup/SignupSidebar";
 import SignupForm from "../Components/Signup/SignupForm";
+import { toast } from "react-toastify";
+import AuthSidebar from "../Components/sharedComponents/AuthSidebar";
+import { motion } from "framer-motion";
 
 interface SignupFormData {
   firstName: string;
@@ -44,6 +46,11 @@ export default function Signup() {
     mutationFn: signupUser,
     onSuccess: () => navigate("/login"),
   });
+  useEffect(() => {
+    if (mutation.isSuccess) {
+      toast.success("تم انشاء الحساب  بنجاح! جاري التحويل...");
+    }
+  }, [mutation.isSuccess]);
 
   const handleChange = useCallback(
     (field: keyof SignupFormData, value: string | number | boolean) => {
@@ -88,7 +95,11 @@ export default function Signup() {
       className="h-screen w-full bg-white flex flex-col lg:flex-row-reverse overflow-hidden font-sans"
       dir="rtl"
     >
-      <SignupSidebar />
+      <AuthSidebar
+        title="تميزك يبدأ هنا والآن"
+        description="راقب أبحاثك وحلّل مستنداتك مع المساعد الذكي لطلبة الجامعة الإسلامية."
+        highlightIndex={2}
+      />
 
       <div className="w-full lg:w-[60%] flex flex-col bg-[#fdfdfd] h-full overflow-y-auto scrollbar-hide">
         <Header />
@@ -107,18 +118,28 @@ export default function Signup() {
                 حدث خطأ، يرجى التحقق من البيانات.
               </div>
             )}
-
-            <SignupForm
-              formData={formData}
-              handleChange={handleChange}
-              handleSubmit={handleSubmit}
-              errors={errors}
-              mutation={mutation}
-              showPassword={showPassword}
-              setShowPassword={setShowPassword}
-              showConfirmPassword={showConfirmPassword}
-              setShowConfirmPassword={setShowConfirmPassword}
-            />
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{
+                duration: 0.6,
+                ease: [0.2, 0.65, 0.3, 0.9],
+                delay: 0.1,
+              }}
+              className="w-full max-w-[420px]"
+            >
+              <SignupForm
+                formData={formData}
+                handleChange={handleChange}
+                handleSubmit={handleSubmit}
+                errors={errors}
+                mutation={mutation}
+                showPassword={showPassword}
+                setShowPassword={setShowPassword}
+                showConfirmPassword={showConfirmPassword}
+                setShowConfirmPassword={setShowConfirmPassword}
+              />
+            </motion.div>
 
             <div className="mt-4 border-t border-slate-100 pt-4 pb-12 lg:pb-0">
               <SignupFooter />

@@ -1,110 +1,230 @@
-import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useUser } from "./useUser";
-import { createChatSession, uploadDocument } from "../api/axios";
+import { useDashboardData } from "../contexts/DashboardContext";
+import { useMutation } from "@tanstack/react-query";
 import {
-  type ChatSession,
-  type Message,
-  normalizeMessage,
-} from "../utils/messageUtils";
-import { processUserMessage, processFileUpload } from "../utils/sessionManager";
+  createChatSession,
+  uploadDocument,
+  getSessionVersions,
+  sendMessageToChat,
+} from "../api/axios";
+import { toast } from "react-toastify";
 
 export function useDashboardLogic() {
-  const { user, setCorrectStudentId } = useUser();
+  const { user } = useUser();
+  const { fetchSessions, isLoadingSessions } = useDashboardData();
   const navigate = useNavigate();
-  const isInitialMount = useRef(true);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
+  const location = useLocation();
+
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [inputValue, setInputValue] = useState("");
-
-  const handleNewChat = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const serverData = await createChatSession("جلسة جديدة");
-
-      if (serverData && serverData.id) {
-        console.log("✅ نجح إنشاء السيشن بنجاح:", serverData);
-
-        if (serverData.studentId) {
-          setCorrectStudentId(serverData.studentId);
-        }
-
-        const newSession: ChatSession = {
-          id: serverData.id,
-          title: serverData.title || "جلسة جديدة",
-          messages: [],
-          timestamp: new Date().toISOString(),
-        };
-
-        setChatSessions((prev) => [newSession, ...prev]);
-        setCurrentSessionId(newSession.id);
-        setMessages([]);
-        return newSession.id;
-      }
-      return null;
-    } catch (e) {
-      console.error("❌ فشل إنشاء السيشن:", e);
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  }, [setCorrectStudentId]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const hasAutoOpened = useRef(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("accessToken");
-    if (!token) {
-      navigate("/login");
-      return;
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
+  }, []);
+
+  const handleStopAction = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+  }, []);
+
+  const handleSelectChat = useCallback(async (sessionId: string) => {
+    setCurrentSessionId(sessionId);
+    setIsLoadingMessages(true);
+    try {
+      const versions = await getSessionVersions(sessionId);
+      const versionMessages = versions.map((v: any) => ({
+        id: v.id,
+        role: "assistant",
+        content: `النتيجة: ${v.score}\n\nالملخص: ${v.summary}\n\nنقاط القوة: ${v.strengths}`,
+        timestamp: v.createdAt,
+        isNew: false,
+      }));
+      setMessages(versionMessages);
+    } catch (e) {
+      setMessages([]);
+    } finally {
+      setIsLoadingMessages(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const sessionId = params.get("session");
+    const forceOpen = params.get("openModal") === "true";
+
+    if ((!sessionId && !hasAutoOpened.current) || forceOpen) {
+      setIsModalOpen(true);
+      hasAutoOpened.current = true;
     }
 
-    if (isInitialMount.current) {
-      handleNewChat();
-      isInitialMount.current = false;
+    if (sessionId && sessionId !== currentSessionId) {
+      handleSelectChat(sessionId);
+      setIsModalOpen(false);
     }
-  }, [navigate, handleNewChat]);
+  }, [location.search, handleSelectChat, currentSessionId]);
+
+  const newChatMutation = useMutation({
+    mutationFn: createChatSession,
+    onSuccess: async (serverData) => {
+      if (serverData?.id) {
+        await fetchSessions();
+        navigate(`/dashboard?session=${serverData.id}`);
+        setMessages([]);
+        setIsModalOpen(false);
+      }
+    },
+  });
+
+  const uploadMutation = useMutation({
+    mutationFn: ({ file, sessionId }: { file: File; sessionId: string }) => {
+      handleStopAction();
+      abortControllerRef.current = new AbortController();
+      return uploadDocument(file, sessionId, abortControllerRef.current.signal);
+    },
+    onSuccess: (_, variables) => {
+      handleSelectChat(variables.sessionId);
+      abortControllerRef.current = null;
+    },
+    onError: (error: any) => {
+      if (error.name === "CanceledError" || error.message === "canceled") {
+        toast.info("تم إلغاء رفع الملف.");
+      } else {
+        toast.error("حدث خطأ أثناء رفع الملف.");
+      }
+      abortControllerRef.current = null;
+    },
+  });
+
+  const chatMutation = useMutation({
+    mutationFn: (newMessage: string) => {
+      handleStopAction();
+      abortControllerRef.current = new AbortController();
+      return sendMessageToChat(newMessage, abortControllerRef.current.signal);
+    },
+    onMutate: async (newMessage) => {
+      const userMsg = {
+        id: Date.now().toString(),
+        role: "user",
+        content: newMessage,
+        timestamp: new Date().toISOString(),
+        isNew: false,
+      };
+      setMessages((prev) => [...prev, userMsg]);
+      setInputValue("");
+    },
+    onSuccess: (aiResponse) => {
+      const aiMsg = {
+        id: (Date.now() + 1).toString(),
+        role: "assistant",
+        content: aiResponse,
+        timestamp: new Date().toISOString(),
+        isNew: true,
+      };
+      setMessages((prev) => [...prev, aiMsg]);
+      abortControllerRef.current = null;
+    },
+    onError: (error: any) => {
+      if (error.name === "CanceledError" || error.message === "canceled") {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: "cancel-" + Date.now(),
+            role: "assistant",
+            content: "تم إيقاف توليد الاستجابة.",
+            timestamp: new Date().toISOString(),
+            isNew: true,
+          },
+        ]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: "error",
+            role: "assistant",
+            content:
+              "عذراً، حدث خطأ أثناء إرسال رسالتك. يرجى المحاولة مرة أخرى.",
+            timestamp: new Date().toISOString(),
+            isNew: true,
+          },
+        ]);
+      }
+      abortControllerRef.current = null;
+    },
+  });
+
+  const isActionPending = useMemo(
+    () => chatMutation.isPending || uploadMutation.isPending,
+    [chatMutation.isPending, uploadMutation.isPending],
+  );
+
+  const isGlobalLoading = useMemo(
+    () =>
+      isLoadingSessions ||
+      isLoadingMessages ||
+      newChatMutation.isPending ||
+      isActionPending,
+    [
+      isLoadingSessions,
+      isLoadingMessages,
+      newChatMutation.isPending,
+      isActionPending,
+    ],
+  );
+
+  const handleSendMessage = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      if (isActionPending) {
+        handleStopAction();
+        return;
+      }
+      if (!inputValue.trim()) return;
+      chatMutation.mutate(inputValue);
+    },
+    [isActionPending, inputValue, chatMutation, handleStopAction],
+  );
+
+  const onFileUpload = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = e.target.files;
+      if (!files?.length) return;
+      if (!currentSessionId) {
+        toast.error("يرجى إنشاء جلسة بحث أولاً لرفع الملفات.");
+        if (e.target) e.target.value = "";
+        return;
+      }
+      uploadMutation.mutate({ file: files[0], sessionId: currentSessionId });
+      if (e.target) e.target.value = "";
+    },
+    [currentSessionId, uploadMutation],
+  );
 
   return {
     user,
-    sidebarOpen,
-    setSidebarOpen,
-    chatSessions,
+    isModalOpen,
+    setIsModalOpen,
+    currentSessionId,
     messages,
-    isLoading,
+    isLoading: isGlobalLoading,
+    isChatPending: isActionPending,
     inputValue,
     setInputValue,
-    handleNewChat,
-    handleSelectChat: (sessionId: string) => {
-      const session = chatSessions.find((s) => s.id === sessionId);
-      if (session) {
-        setCurrentSessionId(sessionId);
-        setMessages(session.messages.map(normalizeMessage));
-      }
-    },
-    handleSendMessage: async (e: React.FormEvent) => {
-      e.preventDefault();
-      if (!inputValue.trim() || !currentSessionId) return;
-      const [userMsg, systemMsg] = processUserMessage(inputValue);
-      setMessages((prev) => [...prev, userMsg, systemMsg]);
-      setInputValue("");
-    },
-    handleFileUpload: async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const files = e.target.files;
-      if (!files?.length || !currentSessionId) return;
-      const file = files[0];
-      setIsLoading(true);
-      try {
-        const serverResponse = await uploadDocument(file, currentSessionId);
-        const [fileMsg, respMsg] = processFileUpload(file.name, serverResponse);
-        setMessages((prev) => [...prev, fileMsg, respMsg]);
-      } catch (error) {
-        console.error("❌ File Upload Error:", error);
-      } finally {
-        setIsLoading(false);
-        e.target.value = "";
-      }
-    },
+    handleNewChat: (title: string) => newChatMutation.mutate(title),
+    handleSendMessage,
+    handleFileUpload: onFileUpload,
+    handleSelectChat,
   };
 }

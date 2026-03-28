@@ -49,7 +49,7 @@ export const ResetStep = ({
     </div>
     <button
       disabled={isLoading}
-      className="w-full bg-blue-600 text-white py-3 rounded-lg"
+      className="w-full bg-blue-600 text-white py-3 rounded-lg cursor-pointer"
     >
       تحديث
     </button>

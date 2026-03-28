@@ -1,16 +1,50 @@
-import { Mail, BellRing } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { BellRing } from "lucide-react";
+import { getStudentDashboard } from "../../api/axios";
+import { toast } from "react-toastify";
 
 export default function NotificationSection({
   notifications,
   setNotifications,
+  currentSessionTitle,
 }: any) {
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const checkStatus = async () => {
+    try {
+      const data = await getStudentDashboard();
+      const session = data.sessions.find(
+        (s) => s.title === currentSessionTitle,
+      );
+
+      if (session && session.averageScore > 0) {
+        toast.success(
+          "  تم تحليل الملف! عد إلى الداش بورد لقرائة الانتقادات و لرؤية التحسينات الخاصة بالملف.",
+          {
+            position: "top-center",
+            autoClose: 10000,
+          },
+        );
+        setNotifications((prev: any) => ({ ...prev, followUpAlerts: false }));
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  useEffect(() => {
+    if (notifications.followUpAlerts && currentSessionTitle) {
+      checkStatus();
+      intervalRef.current = setInterval(checkStatus, 10000);
+    } else {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [notifications.followUpAlerts, currentSessionTitle]);
+
   const settings = [
-    {
-      title: "الإشعارات عبر البريد الإلكتروني",
-      desc: "استقبال تنبيهات عن جلسات الشات الجديدة والتقييمات",
-      key: "emailAlerts",
-      icon: <Mail className="w-5 h-5 text-blue-500" />,
-    },
     {
       title: "تنبيهات المتابعة",
       desc: "إشعارات بخصوص التحديثات على ملفاتك المرفوعة",
@@ -20,8 +54,8 @@ export default function NotificationSection({
   ];
 
   return (
-    <section className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden transition-all hover:shadow-md">
-      <div className="p-6 bg-gradient-to-r from-gray-50 to-white border-b border-gray-100">
+    <section className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden transition-all hover:shadow-md mt-8">
+      <div className="p-6 bg-gradient-to-r from-gray-50 to-white border-b border-gray-100 text-right">
         <h2 className="text-xl font-bold text-gray-800">تفضيلات الإشعارات</h2>
         <p className="text-sm text-gray-500 mt-1">
           خصص الطريقة التي تود البقاء بها على اطلاع
@@ -33,12 +67,13 @@ export default function NotificationSection({
           <div
             key={item.key}
             className="p-6 flex items-center justify-between hover:bg-gray-50/50 transition-colors group"
+            dir="rtl"
           >
             <div className="flex items-start gap-4">
               <div className="mt-1 p-2 bg-gray-100 rounded-xl group-hover:bg-white group-hover:shadow-sm transition-all">
                 {item.icon}
               </div>
-              <div>
+              <div className="text-right">
                 <p className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
                   {item.title}
                 </p>
@@ -66,10 +101,14 @@ export default function NotificationSection({
         ))}
       </div>
 
-      <div className="px-6 py-4 bg-blue-50/30 border-t border-blue-50">
-        <p className="text-xs text-blue-600 flex items-center gap-2">
-          <span className="w-1.5 h-1.5 bg-blue-600 rounded-full animate-pulse"></span>
-          سيتم حفظ التغييرات تلقائياً عند التبديل
+      <div className="px-6 py-4 bg-blue-50/30 border-t border-blue-50 text-right">
+        <p className="text-xs text-blue-600 flex items-center gap-2 justify-end font-medium">
+          {notifications.followUpAlerts
+            ? "جاري مراقبة التحديثات حالياً"
+            : "سيتم حفظ التغييرات تلقائياً عند التبديل"}
+          <span
+            className={`w-1.5 h-1.5 bg-blue-600 rounded-full ${notifications.followUpAlerts ? "animate-ping" : ""}`}
+          ></span>
         </p>
       </div>
     </section>

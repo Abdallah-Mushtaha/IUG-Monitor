@@ -27,13 +27,13 @@ export const DeleteModal = ({
         <div className="flex gap-3">
           <button
             onClick={onConfirm}
-            className="flex-1 bg-red-600 text-white py-2.5 rounded-xl font-semibold hover:bg-red-700 transition-colors text-sm"
+            className="flex-1 bg-red-600 text-white py-2.5 rounded-xl font-semibold hover:bg-red-700 transition-colors text-sm cursor-pointer"
           >
             نعم، احذفها
           </button>
           <button
             onClick={onCancel}
-            className="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-xl font-semibold hover:bg-gray-200 transition-colors text-sm"
+            className="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-xl font-semibold hover:bg-gray-200 transition-colors text-sm cursor-pointer"
           >
             إلغاء
           </button>

@@ -40,7 +40,7 @@ export const EmailStep = ({
       </div>
       <button
         disabled={isLoading}
-        className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2"
+        className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 cursor-pointer"
       >
         {isLoading ? "جاري التحقق..." : "إرسال الرمز"}
         <ArrowRight className="w-4 h-4 rotate-180" />

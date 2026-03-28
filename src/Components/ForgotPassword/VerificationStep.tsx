@@ -29,7 +29,7 @@ export const VerificationStep = ({
         رمز الاختبار: {generatedCode}
       </span>
     </div>
-    <button className="w-full bg-blue-600 text-white py-3 rounded-lg">
+    <button className="w-full bg-blue-600 text-white py-3 rounded-lg cursor-pointer">
       تأكيد الرمز
     </button>
   </form>

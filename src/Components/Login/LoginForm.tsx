@@ -81,7 +81,7 @@ export default function LoginForm({
       <button
         type="submit"
         disabled={isPending}
-        className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition disabled:bg-blue-400 disabled:cursor-not-allowed"
+        className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition disabled:bg-blue-400 disabled:cursor-not-allowed cursor-pointer"
       >
         {isPending ? "جاري التحقق..." : "تسجيل الدخول"}
       </button>

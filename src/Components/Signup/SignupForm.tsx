@@ -9,8 +9,11 @@ import {
   Eye,
   ChevronLeft,
 } from "lucide-react";
+import Select from "react-select";
 import FormInput from "./FormInput";
 import TermsCheckbox from "./TermsCheckbox";
+import { GAZA_UNIVERSITIES, WORLD_MAJORS } from "./constants/academicData";
+import { useMemo } from "react";
 
 export default function SignupForm({
   formData,
@@ -23,6 +26,58 @@ export default function SignupForm({
   showConfirmPassword,
   setShowConfirmPassword,
 }: any) {
+  const universityOptions = useMemo(
+    () => GAZA_UNIVERSITIES.map((uni) => ({ value: uni, label: uni })),
+    [],
+  );
+
+  const majorOptions = useMemo(
+    () =>
+      Object.entries(WORLD_MAJORS).map(([category, subjects]) => ({
+        label: category,
+        options: subjects.map((subject) => ({
+          value: subject,
+          label: subject,
+        })),
+      })),
+    [],
+  );
+
+  const customSelectStyles = (hasError: boolean) => ({
+    control: (base: any, state: any) => ({
+      ...base,
+      height: "48px",
+      borderRadius: "12px",
+      backgroundColor: "#f8fafc",
+      borderColor: hasError
+        ? "#f87171"
+        : state.isFocused
+          ? "#2563eb"
+          : "#e2e8f0",
+      paddingRight: "35px",
+      fontSize: "14px",
+      fontWeight: "700",
+      boxShadow: "none",
+      "&:hover": { borderColor: "#2563eb" },
+    }),
+    placeholder: (base: any) => ({ ...base, color: "#94a3b8" }),
+    menu: (base: any) => ({
+      ...base,
+      borderRadius: "12px",
+      zIndex: 50,
+      overflow: "hidden",
+    }),
+    option: (base: any, state: any) => ({
+      ...base,
+      backgroundColor: state.isFocused ? "#eff6ff" : "white",
+      color: "#1e293b",
+      fontSize: "13px",
+      fontWeight: "600",
+      cursor: "pointer",
+      "&:active": { backgroundColor: "#dbeafe" },
+    }),
+  });
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -62,20 +117,31 @@ export default function SignupForm({
         />
       </div>
 
-      <FormInput
-        id="dateOfBirth"
-        name="dateOfBirth"
-        type="date"
-        value={formData.dateOfBirth}
-        placeholder="الميلاد"
-        error={errors.dateOfBirth}
-        icon={<Calendar className="w-4 h-4" />}
-        onChange={(val) => handleChange("dateOfBirth", val)}
-      />
+      <div className="group relative">
+        <FormInput
+          id="dateOfBirth"
+          name="dateOfBirth"
+          type="date"
+          value={formData.dateOfBirth}
+          placeholder="الميلاد"
+          error={errors.dateOfBirth}
+          icon={<Calendar className="w-4 h-4" />}
+          onChange={(val) => handleChange("dateOfBirth", val)}
+        />
+
+        <div className="absolute -top-8 right-0 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+          تاريخ ميلادك كما في الهوية
+          <div className="absolute -bottom-1 right-3 w-2 h-2 bg-slate-800 rotate-45"></div>
+        </div>
+      </div>
 
       <div className="relative">
         <select
-          className={`w-full h-[48px] px-4 bg-slate-50 border ${errors.gender ? "border-red-400" : "border-slate-200"} rounded-xl text-sm font-bold outline-none focus:border-blue-600 appearance-none ${formData.gender === "" ? "text-slate-400" : "text-slate-700"}`}
+          className={`w-full h-[48px] px-4 bg-slate-50 border ${
+            errors.gender ? "border-red-400" : "border-slate-200"
+          } rounded-xl text-sm font-bold outline-none focus:border-blue-600 appearance-none ${
+            formData.gender === "" ? "text-slate-400" : "text-slate-700"
+          }`}
           value={formData.gender}
           onChange={(e) => handleChange("gender", e.target.value)}
         >
@@ -90,26 +156,37 @@ export default function SignupForm({
         </div>
       </div>
 
-      <FormInput
-        id="university"
-        name="university"
-        type="text"
-        value={formData.university}
-        placeholder="الجامعة"
-        error={errors.university}
-        icon={<School className="w-4 h-4" />}
-        onChange={(val) => handleChange("university", val)}
-      />
-      <FormInput
-        id="major"
-        name="major"
-        type="text"
-        value={formData.major}
-        placeholder="التخصص"
-        error={errors.major}
-        icon={<BookOpen className="w-4 h-4" />}
-        onChange={(val) => handleChange("major", val)}
-      />
+      <div className="relative">
+        <School className="absolute right-3 top-[16px] w-4 h-4 text-slate-400 z-10" />
+        <Select
+          placeholder="الجامعة"
+          options={universityOptions}
+          styles={customSelectStyles(!!errors.university)}
+          isRtl={true}
+          isSearchable={true}
+          onChange={(opt: any) => handleChange("university", opt?.value)}
+        />
+        {errors.university && (
+          <p className="text-[10px] text-red-500 mt-1 px-1">
+            {errors.university}
+          </p>
+        )}
+      </div>
+
+      <div className="relative">
+        <BookOpen className="absolute right-3 top-[16px] w-4 h-4 text-slate-400 z-10" />
+        <Select
+          placeholder="التخصص"
+          options={majorOptions}
+          styles={customSelectStyles(!!errors.major)}
+          isRtl={true}
+          isSearchable={true}
+          onChange={(opt: any) => handleChange("major", opt?.value)}
+        />
+        {errors.major && (
+          <p className="text-[10px] text-red-500 mt-1 px-1">{errors.major}</p>
+        )}
+      </div>
 
       <FormInput
         id="password"
@@ -159,7 +236,7 @@ export default function SignupForm({
       <button
         type="submit"
         disabled={mutation.isPending}
-        className="col-span-2 h-12 bg-blue-600 text-white font-black rounded-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2 shadow-lg disabled:bg-blue-300"
+        className="col-span-2 h-12 bg-blue-600 text-white font-black rounded-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2 shadow-lg disabled:bg-blue-300 cursor-pointer"
       >
         <span>
           {mutation.isPending ? "جاري الإنشاء..." : "إنشاء الحساب الآن"}
