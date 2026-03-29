@@ -22,6 +22,7 @@ function DashboardContent() {
     handleNewChat,
     handleSelectChat,
     handleSendMessage,
+    handleDeleteSession,
     handleFileUpload,
   } = useDashboardLogic();
 
@@ -36,6 +37,7 @@ function DashboardContent() {
           setSidebarOpen(false);
           setIsModalOpen(true);
         }}
+        onDeleteChat={handleDeleteSession}
         currentSessionId={currentSessionId}
         isLoading={isLoading}
       />
@@ -73,9 +75,5 @@ function DashboardContent() {
 }
 
 export default function Dashboard() {
-  return (
-    <DashboardProvider>
-      <DashboardContent />
-    </DashboardProvider>
-  );
+  return <DashboardContent />;
 }

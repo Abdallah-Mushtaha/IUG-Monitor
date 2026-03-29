@@ -8,7 +8,36 @@ interface ChatMessageProps {
 
 export default function ChatMessage({ message }: ChatMessageProps) {
   const isUser = message.role === "user";
-  const isArabic = /[\u0600-\u06FF]/.test(message.content);
+
+  const formatTextContent = (text: string) => {
+    const headers = [
+      "Summary:",
+      "Strengths:",
+      "Weaknesses:",
+      "Suggestions:",
+      "Score:",
+      "Features:",
+      "Evaluation Method:",
+      "AI Agent:",
+      "Source:",
+      "Related works:",
+      "النتيجة:",
+      "الملخص:",
+      "نقاط القوة:",
+      "نقاط الضعف:",
+      "التوصيات:",
+    ];
+
+    let formatted = text;
+    headers.forEach((header) => {
+      const regex = new RegExp(`(${header})`, "gi");
+      formatted = formatted.replace(regex, "\n\n$1\n");
+    });
+
+    return formatted.trim().replace(/\n{3,}/g, "\n\n");
+  };
+
+  const displayContent = formatTextContent(message.content);
 
   return (
     <motion.div
@@ -21,31 +50,44 @@ export default function ChatMessage({ message }: ChatMessageProps) {
       <div
         className={`relative max-w-[85%] sm:max-w-[75%] px-6 py-2 transition-all ${
           isUser
-            ? "bg-blue-600 text-white rounded-tl-[1.5rem] rounded-br-[1.5rem]  ml-auto"
-            : " text-gray-700  mr-auto"
+            ? "bg-blue-600 text-white rounded-tl-[1.5rem] rounded-br-[1.5rem] ml-auto shadow-sm"
+            : "text-gray-700 mr-auto "
         }`}
         style={{
-          direction: isArabic ? "rtl" : "ltr",
-          textAlign: isArabic ? "right" : "left",
+          direction: "ltr",
+          textAlign: "start",
+          unicodeBidi: "plaintext",
         }}
       >
-        <div className="text-sm sm:text-[15px] leading-[1.6] break-words font-normal tracking-wide">
+        <div className="text-sm sm:text-[15px] leading-[1.7] break-words font-normal tracking-wide">
           {isUser ? (
-            <span className="whitespace-pre-wrap">{message.content}</span>
+            <span
+              className="whitespace-pre-wrap block"
+              style={{ unicodeBidi: "plaintext" }}
+            >
+              {displayContent}
+            </span>
           ) : (
-            <TypewriterText
-              text={message.content}
-              isNew={message.isNew}
-              speed={12}
-            />
+            <div
+              className="whitespace-pre-wrap"
+              style={{ unicodeBidi: "plaintext" }}
+            >
+              <TypewriterText
+                text={displayContent}
+                isNew={message.isNew}
+                speed={12}
+              />
+            </div>
           )}
         </div>
+
         <div
           className={`text-[10px] mt-4 flex items-center gap-2 font-bold tracking-tight ${
             isUser
               ? "justify-start text-blue-100"
-              : "justify-end text-slate-400"
+              : "justify-start text-slate-400"
           }`}
+          style={{ direction: "ltr" }}
         >
           <span>{formatMessageTime(message.timestamp)}</span>
           {!isUser && (

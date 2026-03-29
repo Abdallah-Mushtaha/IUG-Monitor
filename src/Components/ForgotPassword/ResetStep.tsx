@@ -25,7 +25,7 @@ export const ResetStep = ({
         placeholder="كلمة المرور الجديدة"
         value={newPass}
         onChange={(e) => setNewPass(e.target.value)}
-        className="w-full px-4 py-3 rounded-lg border-2 focus:border-blue-500 outline-none"
+        className="w-full px-4 py-3 rounded-lg border-2 border-gray-500 focus:border-blue-500 outline-none"
       />
       {errors.newPassword && (
         <p className="text-red-600 text-xs mt-1 text-right">
@@ -39,7 +39,7 @@ export const ResetStep = ({
         placeholder="تأكيد كلمة المرور"
         value={confirmPass}
         onChange={(e) => setConfirmPass(e.target.value)}
-        className="w-full px-4 py-3 rounded-lg border-2 focus:border-blue-500 outline-none"
+        className="w-full px-4 py-3 rounded-lg border-2 border-gray-500 focus:border-blue-500 outline-none "
       />
       {errors.confirmPassword && (
         <p className="text-red-600 text-xs mt-1 text-right">

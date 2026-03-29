@@ -9,11 +9,12 @@ import {
   getSessionVersions,
   sendMessageToChat,
 } from "../api/axios";
+import { deleteChatSession } from "../api/axios";
 import { toast } from "react-toastify";
 
 export function useDashboardLogic() {
   const { user } = useUser();
-  const { fetchSessions, isLoadingSessions } = useDashboardData();
+  const { fetchSessions, isLoadingSessions, chatSessions } = useDashboardData();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -22,6 +23,7 @@ export function useDashboardLogic() {
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
   const [inputValue, setInputValue] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const hasAutoOpened = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -40,21 +42,59 @@ export function useDashboardLogic() {
     }
   }, []);
 
+  const handleDeleteSession = useCallback(
+    async (sessionId: string) => {
+      try {
+        await deleteChatSession(sessionId);
+        await fetchSessions();
+
+        if (currentSessionId === sessionId) {
+          setCurrentSessionId(null);
+          setMessages([]);
+          navigate("/dashboard");
+        }
+
+        toast.success("تم حذف الجلسة بنجاح");
+      } catch (err: any) {
+        if (err.response?.status === 400) {
+          toast.error(
+            "لا يمكن حذف هذه الجلسة لأنها تحتوي على نسخ مستندات ومسودة عمل.",
+          );
+        } else {
+          toast.error("حدث خطأ أثناء محاولة الحذف.");
+        }
+      }
+    },
+    [currentSessionId, navigate, fetchSessions],
+  );
+
   const handleSelectChat = useCallback(async (sessionId: string) => {
     setCurrentSessionId(sessionId);
     setIsLoadingMessages(true);
     try {
       const versions = await getSessionVersions(sessionId);
-      const versionMessages = versions.map((v: any) => ({
-        id: v.id,
-        role: "assistant",
-        content: `النتيجة: ${v.score}\n\nالملخص: ${v.summary}\n\nنقاط القوة: ${v.strengths}`,
-        timestamp: v.createdAt,
-        isNew: false,
-      }));
-      setMessages(versionMessages);
+
+      const allMessages = versions.flatMap((v: any) => [
+        {
+          id: `${v.id}-user`,
+          role: "user",
+          content: v.extractedText || "محتوى المستند المرفوع",
+          timestamp: v.createdAt,
+          isNew: false,
+        },
+        {
+          id: `${v.id}-assistant`,
+          role: "assistant",
+          content: `النتيجة: ${v.score}\n\nالملخص: ${v.summary}\n\nنقاط القوة: ${v.strengths}\n\nنقاط الضعف: ${v.weaknesses}\n\nالتوصيات: ${v.suggestions}`,
+          timestamp: v.createdAt,
+          isNew: false,
+        },
+      ]);
+
+      setMessages(allMessages);
     } catch (e) {
       setMessages([]);
+      toast.error("فشل في تحميل محادثات هذه الجلسة");
     } finally {
       setIsLoadingMessages(false);
     }
@@ -214,16 +254,21 @@ export function useDashboardLogic() {
 
   return {
     user,
+    chatSessions,
     isModalOpen,
     setIsModalOpen,
+    sidebarOpen,
+    setSidebarOpen,
     currentSessionId,
     messages,
     isLoading: isGlobalLoading,
     isChatPending: isActionPending,
     inputValue,
+    setMessages,
     setInputValue,
     handleNewChat: (title: string) => newChatMutation.mutate(title),
     handleSendMessage,
+    handleDeleteSession,
     handleFileUpload: onFileUpload,
     handleSelectChat,
   };

@@ -5,24 +5,34 @@ import { SessionItem } from "./SidebarParts/SessionItem";
 import { NavItem } from "./SidebarParts/NavItem";
 import { SidebarSkeleton } from "./SidebarSkeleton";
 import { useUser } from "../../hooks/useUser";
-import { useDashboardData } from "../../contexts/DashboardContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useCallback } from "react";
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  onSelectChat: (sessionId: string) => void;
   onNewChat?: () => void;
+  onDeleteChat: (id: string) => void;
+  chatSessions: any[];
+  currentSessionId: string | null;
+  isLoading: boolean;
 }
 
-export function Sidebar({ isOpen, onClose, onNewChat }: SidebarProps) {
+export function Sidebar({
+  isOpen,
+  onClose,
+  onNewChat,
+  onDeleteChat,
+  onSelectChat,
+  chatSessions = [],
+  currentSessionId,
+  isLoading,
+}: SidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
   const { user: userData } = useUser();
-  const { chatSessions, isLoadingSessions, deleteSession } = useDashboardData();
-
-  const currentSessionId = new URLSearchParams(location.search).get("session");
 
   const handleLogout = useCallback(async () => {
     await logoutUser();
@@ -39,16 +49,6 @@ export function Sidebar({ isOpen, onClose, onNewChat }: SidebarProps) {
   }, [chatSessions]);
 
   const isActive = (path: string) => location.pathname === path;
-
-  const handleDelete = useCallback(
-    (id: string) => {
-      deleteSession(id);
-      if (currentSessionId === id) {
-        navigate("/dashboard");
-      }
-    },
-    [deleteSession, currentSessionId, navigate],
-  );
 
   return (
     <>
@@ -99,7 +99,7 @@ export function Sidebar({ isOpen, onClose, onNewChat }: SidebarProps) {
           </button>
 
           <div className="space-y-1">
-            {isLoadingSessions ? (
+            {isLoading && chatSessions.length === 0 ? (
               <SidebarSkeleton />
             ) : (
               sortedSessions.map((session) => (
@@ -108,10 +108,11 @@ export function Sidebar({ isOpen, onClose, onNewChat }: SidebarProps) {
                   session={session}
                   isSelected={session.id === currentSessionId}
                   onSelect={(id) => {
+                    onSelectChat(id);
                     navigate(`/dashboard?session=${id}`);
                     onClose();
                   }}
-                  onDelete={() => handleDelete(session.id)}
+                  onDelete={() => onDeleteChat(session.id)}
                 />
               ))
             )}

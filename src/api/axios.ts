@@ -2,27 +2,21 @@ import axios from "axios";
 
 
 
-// export const api = axios.create({
-
-//   baseURL: "/api/v1",
-
-//   headers: {
-
-//     "Accept": "application/json",
-
-//     "Content-Type": "application/json",
-
-//   },
-
-// });
-
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "https://iug-research-monitor.runasp.net/api/v1",
+
+  baseURL: "/api/v1",
+
   headers: {
+
     "Accept": "application/json",
+
     "Content-Type": "application/json",
+
   },
+
 });
+
+
 
 
 api.interceptors.request.use((config) => {
@@ -42,53 +36,45 @@ api.interceptors.request.use((config) => {
 });
 
 
-
 api.interceptors.response.use(
-
   (response) => response,
-
   async (error) => {
-
     const originalRequest = error.config;
 
     if (error.response?.status === 401 && !originalRequest._retry) {
-
       originalRequest._retry = true;
 
       try {
-
-     const refresh = localStorage.getItem("refreshToken");
-  const fullBaseUrl = import.meta.env.VITE_API_BASE_URL || "https://iug-research-monitor.runasp.net/api/v1";
-  
-  const { data } = await axios.post(`${fullBaseUrl}/Auth/token/refresh`, 
-    { refreshToken: refresh },
-    { headers: { 'ngrok-skip-browser-warning': 'true' } }
-  );
+        const refresh = localStorage.getItem("refreshToken");
+   
+        const { data } = await api.post(
+          "/Auth/token/refresh",
+          { refreshToken: refresh }, 
+          { 
+            headers: { 
+              'ngrok-skip-browser-warning': 'true',
+              'Accept': 'application/json' 
+            } 
+          }
+        );
 
         localStorage.setItem("accessToken", data.accessToken);
-
         localStorage.setItem("refreshToken", data.refreshToken);
 
         originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
-
+        
         return api(originalRequest);
-
+        
       } catch (err) {
-
+        console.error("Refresh token expired or invalid", err);
         localStorage.clear();
-
         window.location.href = "/login";
-
         return Promise.reject(err);
-
       }
-
     }
 
     return Promise.reject(error);
-
   }
-
 );
 
 
@@ -156,29 +142,17 @@ export const logoutUser = async () => {
 
 
 export const forgotPassword = async (email: string) => {
-
-  const { data } = await api.post("/Auth/forgot-password", { Email: email });
-
+  const { data } = await api.post("/Auth/forgot-password", { email: email });
   return data;
-
 };
 
-
-
-export const resetPassword = async (resetData: { Email: string; Token: string; NewPassword: string }) => {
-
+export const resetPassword = async (resetData: { email: string; token: string; newPassword: string }) => {
   const { data } = await api.post("/Auth/reset-password", {
-
-    Email: resetData.Email,
-
-    Token: resetData.Token,
-
-    NewPassword: resetData.NewPassword
-
+    email: resetData.email,
+    token: resetData.token,
+    newPassword: resetData.newPassword
   });
-
   return data;
-
 };
 
 
@@ -299,6 +273,12 @@ export const sendMessageToChat = async (message: string,signal?: AbortSignal) =>
   const { data } = await api.post(`/sessions/send-message`, JSON.stringify(message), {
     headers: { "Content-Type": "application/json" },
     signal
+  });
+  return data;
+};
+export const deleteChatSession = async (sessionId: string) => {
+  const { data } = await api.delete(`/sessions/${sessionId}`, {
+    headers: { "Accept": "text/plain" }
   });
   return data;
 };

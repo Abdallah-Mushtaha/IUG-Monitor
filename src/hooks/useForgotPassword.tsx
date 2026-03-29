@@ -2,12 +2,11 @@ import { useState } from "react";
 import { z } from "zod";
 import { forgotPassword, resetPassword } from "../api/axios";
 
-type Step = "email" | "verification" | "reset" | "success";
+type Step = "email" | "reset" | "success";
 
 export const useForgotPassword = () => {
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
-  const [verificationCode, setVerificationCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -30,23 +29,16 @@ export const useForgotPassword = () => {
     setIsLoading(true);
     try {
       await forgotPassword(email);
-      setStep("verification");
+      setStep("reset");
     } catch (err: any) {
-      const serverMessage =
-        err.response?.data?.title || "البريد الإلكتروني غير مسجل أو حدث خطأ";
-      setErrors({ email: serverMessage });
+      const serverData = err.response?.data;
+      const message =
+        serverData?.errors?.email?.[0] ||
+        serverData?.title ||
+        "حدث خطأ أثناء إرسال الطلب";
+      setErrors({ email: message });
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleVerificationSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!verificationCode) {
-      setErrors({ verification: "رمز التحقق مطلوب" });
-    } else {
-      setStep("reset");
-      setErrors({});
     }
   };
 
@@ -68,7 +60,7 @@ export const useForgotPassword = () => {
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach(
-        (issue) => (fieldErrors[issue.path[0]] = issue.message),
+        (issue) => (fieldErrors[issue.path[0] as string] = issue.message),
       );
       setErrors(fieldErrors);
       return;
@@ -77,15 +69,14 @@ export const useForgotPassword = () => {
     setIsLoading(true);
     try {
       await resetPassword({
-        Email: email,
-        Token: verificationCode,
-        NewPassword: newPassword,
+        email: email,
+        token: "default-token",
+        newPassword: newPassword,
       });
       setStep("success");
     } catch (err: any) {
-      const serverMessage =
-        err.response?.data?.title || "فشل في إعادة تعيين كلمة المرور";
-      setErrors({ newPassword: serverMessage });
+      const serverData = err.response?.data;
+      setErrors({ newPassword: serverData?.title || "فشل تحديث كلمة المرور" });
     } finally {
       setIsLoading(false);
     }
@@ -95,8 +86,6 @@ export const useForgotPassword = () => {
     step,
     email,
     setEmail,
-    verificationCode,
-    setVerificationCode,
     newPassword,
     setNewPassword,
     confirmPassword,
@@ -104,7 +93,6 @@ export const useForgotPassword = () => {
     errors,
     isLoading,
     handleEmailSubmit,
-    handleVerificationSubmit,
     handlePasswordReset,
   };
 };

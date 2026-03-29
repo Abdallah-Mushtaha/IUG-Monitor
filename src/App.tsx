@@ -10,9 +10,9 @@ import ForgotPassword from "./pages/ForgotPassword";
 import Analytical from "./pages/Analytical";
 import { ToastContainer } from "react-toastify";
 
-function App() {
-  const queryClient = new QueryClient();
+const queryClient = new QueryClient();
 
+function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <DashboardProvider>
@@ -20,13 +20,7 @@ function App() {
           <ToastContainer
             position="top-left"
             autoClose={300}
-            hideProgressBar={false}
-            newestOnTop={false}
-            closeOnClick
             rtl={true}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
             theme="light"
           />
           <Routes>
