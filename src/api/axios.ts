@@ -23,13 +23,14 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
+
+    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/Auth/token/refresh')) {
       originalRequest._retry = true;
+
       try {
         const refresh = localStorage.getItem("refreshToken");
         
-        const { data } = await axios.post(
-          `${BASE_URL}/Auth/token/refresh`,
+        const { data } = await axios.post(`${BASE_URL}/Auth/token/refresh`, 
           { refreshToken: refresh }, 
           { 
             headers: { 
@@ -43,18 +44,21 @@ api.interceptors.response.use(
         localStorage.setItem("refreshToken", data.refreshToken);
 
         originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
-        
         return api(originalRequest);
+        
       } catch (err) {
-        console.error("Refresh token expired or invalid", err);
         localStorage.clear();
-        window.location.href = "/login";
+        if (window.location.pathname !== '/login') {
+            window.location.href = "/login";
+        }
         return Promise.reject(err);
       }
     }
+
     return Promise.reject(error);
   }
 );
+
 
 
 export const signupUser = async (userData: any) => {
@@ -64,6 +68,7 @@ export const signupUser = async (userData: any) => {
   return data;
 
 };
+
 
 
 export const loginUser = async (credentials: { email: string; password: any }) => {
