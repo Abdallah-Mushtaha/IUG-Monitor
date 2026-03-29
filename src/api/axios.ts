@@ -1,6 +1,7 @@
 import axios from "axios";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://iug-research-monitor.runasp.net/api/v1";
+// يفضل دائماً وضع الرابط الكامل في Vercel أو استخدام متغيرات البيئة
+const BASE_URL = "https://iug-research-monitor.runasp.net/api/v1";
 
 export const api = axios.create({
   baseURL: BASE_URL,
@@ -10,66 +11,104 @@ export const api = axios.create({
   },
 });
 
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) prom.reject(error);
+    else prom.resolve(token);
+  });
+  failedQueue = [];
+};
+
+// Interceptor للطلبات
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("accessToken");
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  // التأكد من أننا في بيئة المتصفح قبل الوصول لـ localStorage
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("accessToken");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
   }
+  
+  // مفيد جداً إذا كنت لا تزال تستخدم ngrok في التطوير
   config.headers['ngrok-skip-browser-warning'] = 'true';
   return config;
-});
+}, (error) => Promise.reject(error));
 
+// Interceptor للاستجابة
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/Auth/login')) {
+    // التحقق من الخطأ 401 وأنه ليس طلب تسجيل دخول أو محاولة تكرار
+    if (
+      error.response?.status === 401 && 
+      !originalRequest._retry && 
+      !originalRequest.url.includes("/Auth/login")
+    ) {
       
-      if (originalRequest.url?.includes('/Auth/token/refresh')) {
-        localStorage.clear();
-        window.location.href = "/login";
-        return Promise.reject(error);
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return api(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
       }
 
       originalRequest._retry = true;
+      isRefreshing = true;
 
-      try {
+      if (typeof window !== "undefined") {
         const refresh = localStorage.getItem("refreshToken");
-        
-        if (!refresh) throw new Error("No refresh token available");
 
-        const { data } = await axios.post(`${BASE_URL}/Auth/token/refresh`, 
-          { refreshToken: refresh }, 
-          { 
-            headers: { 
-              'ngrok-skip-browser-warning': 'true',
-              'Accept': 'application/json',
-              'Content-Type': 'application/json'
-            } 
-          }
-        );
-
-        localStorage.setItem("accessToken", data.accessToken);
-        localStorage.setItem("refreshToken", data.refreshToken);
-
-        originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
-        return api(originalRequest);
-        
-      } catch (err) {
-        console.error("Refresh flow failed:", err);
-        localStorage.clear();
-        if (window.location.pathname !== '/login') {
-            window.location.href = "/login";
+        if (!refresh) {
+          // إذا لم يوجد توكن تحديث، وجه المستخدم لتسجيل الدخول
+          window.location.href = "/login";
+          return Promise.reject(error);
         }
-        return Promise.reject(err);
+
+        try {
+          // استخدام الرابط الكامل وتجنب المسارات المختصرة
+          const { data } = await axios.post(
+            `${BASE_URL}/Auth/token/refresh`,
+            { refreshToken: refresh },
+            { headers: { 'ngrok-skip-browser-warning': 'true' } }
+          );
+
+          const { accessToken, refreshToken: newRefreshToken } = data;
+          
+          localStorage.setItem("accessToken", accessToken);
+          localStorage.setItem("refreshToken", newRefreshToken);
+
+          processQueue(null, accessToken);
+
+          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+          return api(originalRequest);
+
+        } catch (err) {
+          processQueue(err, null);
+          localStorage.removeItem("accessToken");
+          localStorage.removeItem("refreshToken");
+
+          if (!window.location.pathname.includes("/login")) {
+            window.location.href = "/login";
+          }
+          return Promise.reject(err);
+        } finally {
+          isRefreshing = false;
+        }
       }
     }
 
     return Promise.reject(error);
   }
 );
-
 
 
 export const signupUser = async (userData: any) => {
