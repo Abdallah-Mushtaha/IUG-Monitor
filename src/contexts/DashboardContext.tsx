@@ -1,17 +1,11 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  useEffect,
-  useMemo,
-} from "react";
-import { getAllSessions } from "../api/axios";
+import React, { createContext, useContext, useMemo } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { getAllSessions, deleteChatSession } from "../api/axios";
 
 interface DashboardContextType {
   chatSessions: any[];
   isLoadingSessions: boolean;
-  fetchSessions: () => Promise<void>;
+  fetchSessions: () => void;
   deleteSession: (id: string) => void;
 }
 
@@ -20,42 +14,34 @@ const DashboardContext = createContext<DashboardContextType | undefined>(
 );
 
 export function DashboardProvider({ children }: { children: React.ReactNode }) {
-  const [chatSessions, setChatSessions] = useState<any[]>([]);
-  const [isLoadingSessions, setIsLoadingSessions] = useState(true);
+  const queryClient = useQueryClient();
 
-  const fetchSessions = useCallback(async () => {
-    setIsLoadingSessions(true);
-    try {
-      const data = await getAllSessions();
-      const formatted = data.map((s: any) => ({
-        ...s,
-        timestamp: s.createdAt,
-      }));
-      setChatSessions(formatted);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setIsLoadingSessions(false);
-    }
-  }, []);
+  const {
+    data: chatSessions = [],
+    isLoading: isLoadingSessions,
+    refetch,
+  } = useQuery({
+    queryKey: ["sessions"],
+    queryFn: getAllSessions,
+    select: (data) => data.map((s: any) => ({ ...s, timestamp: s.createdAt })),
+    staleTime: 1000 * 60 * 5,
+  });
 
-  const deleteSession = useCallback((id: string) => {
-    setChatSessions((prev) => prev.filter((session) => session.id !== id));
-  }, []);
-
-  useEffect(() => {
-    const token = localStorage.getItem("accessToken");
-    if (token) fetchSessions();
-  }, [fetchSessions]);
+  const deleteMutation = useMutation({
+    mutationFn: deleteChatSession,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sessions"] });
+    },
+  });
 
   const value = useMemo(
     () => ({
       chatSessions,
       isLoadingSessions,
-      fetchSessions,
-      deleteSession,
+      fetchSessions: refetch,
+      deleteSession: (id: string) => deleteMutation.mutate(id),
     }),
-    [chatSessions, isLoadingSessions, fetchSessions, deleteSession],
+    [chatSessions, isLoadingSessions, refetch, deleteMutation],
   );
 
   return (

@@ -1,11 +1,9 @@
 import axios from "axios";
 
-
-
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://iug-research-monitor.runasp.net/api/v1";
 
 export const api = axios.create({
-  baseURL: BASE_URL, 
+  baseURL: BASE_URL,
   headers: {
     "Accept": "application/json",
     "Content-Type": "application/json",
@@ -25,14 +23,13 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
-
       try {
         const refresh = localStorage.getItem("refreshToken");
         
-        const { data } = await axios.post(`${BASE_URL}/Auth/token/refresh`, 
+        const { data } = await axios.post(
+          `${BASE_URL}/Auth/token/refresh`,
           { refreshToken: refresh }, 
           { 
             headers: { 
@@ -48,8 +45,8 @@ api.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
         
         return api(originalRequest);
-        
       } catch (err) {
+        console.error("Refresh token expired or invalid", err);
         localStorage.clear();
         window.location.href = "/login";
         return Promise.reject(err);
@@ -60,7 +57,6 @@ api.interceptors.response.use(
 );
 
 
-
 export const signupUser = async (userData: any) => {
 
   const { data } = await api.post("/Auth/register-student", userData);
@@ -68,7 +64,6 @@ export const signupUser = async (userData: any) => {
   return data;
 
 };
-
 
 
 export const loginUser = async (credentials: { email: string; password: any }) => {

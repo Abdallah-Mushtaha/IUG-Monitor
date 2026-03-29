@@ -4,7 +4,6 @@ import MessagesList from "../Components/Dashboard/MessagesList";
 import MessageInput from "../Components/Dashboard/MessageInput";
 import { useDashboardLogic } from "../hooks/useDashboardLogic";
 import { SessionModal } from "../Components/Dashboard/SessionModal";
-import { DashboardProvider } from "../contexts/DashboardContext";
 
 function DashboardContent() {
   const {

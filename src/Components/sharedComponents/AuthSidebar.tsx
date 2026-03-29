@@ -70,6 +70,12 @@ export default function AuthSidebar({
   description,
   highlightIndex,
 }: AuthSidebarProps) {
+  const studentImages = [
+    "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=100&h=100&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=100&h=100&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=100&h=100&auto=format&fit=crop",
+  ];
+
   return (
     <div className="hidden lg:flex lg:w-[40%] bg-[#0644cc] relative p-10 flex-col justify-between overflow-hidden shadow-[inset_-10px_0_30px_rgba(0,0,0,0.1)]">
       <div
@@ -131,12 +137,16 @@ export default function AuthSidebar({
       >
         <div className="flex items-center justify-between mb-3">
           <div className="flex -space-x-2 space-x-reverse">
-            {[1, 2, 3].map((i) => (
+            {studentImages.map((src, i) => (
               <div
                 key={i}
                 className="w-7 h-7 rounded-full border-2 border-[#0644cc] bg-slate-300 overflow-hidden"
               >
-                <img src={`https://i.pravatar.cc/100?img=${i + 20}`} alt="u" />
+                <img
+                  src={src}
+                  alt="student profile"
+                  className="w-full h-full object-cover"
+                />
               </div>
             ))}
           </div>
