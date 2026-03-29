@@ -24,18 +24,28 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/Auth/token/refresh')) {
+    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/Auth/login')) {
+      
+      if (originalRequest.url?.includes('/Auth/token/refresh')) {
+        localStorage.clear();
+        window.location.href = "/login";
+        return Promise.reject(error);
+      }
+
       originalRequest._retry = true;
 
       try {
         const refresh = localStorage.getItem("refreshToken");
         
+        if (!refresh) throw new Error("No refresh token available");
+
         const { data } = await axios.post(`${BASE_URL}/Auth/token/refresh`, 
           { refreshToken: refresh }, 
           { 
             headers: { 
               'ngrok-skip-browser-warning': 'true',
-              'Accept': 'application/json' 
+              'Accept': 'application/json',
+              'Content-Type': 'application/json'
             } 
           }
         );
@@ -47,6 +57,7 @@ api.interceptors.response.use(
         return api(originalRequest);
         
       } catch (err) {
+        console.error("Refresh flow failed:", err);
         localStorage.clear();
         if (window.location.pathname !== '/login') {
             window.location.href = "/login";
