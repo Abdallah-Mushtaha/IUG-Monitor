@@ -1,6 +1,5 @@
 import axios from "axios";
 
-// يفضل دائماً وضع الرابط الكامل في Vercel أو استخدام متغيرات البيئة
 const BASE_URL = "https://iug-research-monitor.runasp.net/api/v1";
 
 export const api = axios.create({
@@ -22,28 +21,25 @@ const processQueue = (error, token = null) => {
   failedQueue = [];
 };
 
-// Interceptor للطلبات
+
 api.interceptors.request.use((config) => {
-  // التأكد من أننا في بيئة المتصفح قبل الوصول لـ localStorage
+
   if (typeof window !== "undefined") {
     const token = localStorage.getItem("accessToken");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
   }
-  
-  // مفيد جداً إذا كنت لا تزال تستخدم ngrok في التطوير
   config.headers['ngrok-skip-browser-warning'] = 'true';
   return config;
 }, (error) => Promise.reject(error));
 
-// Interceptor للاستجابة
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
-    // التحقق من الخطأ 401 وأنه ليس طلب تسجيل دخول أو محاولة تكرار
     if (
       error.response?.status === 401 && 
       !originalRequest._retry && 
@@ -68,13 +64,12 @@ api.interceptors.response.use(
         const refresh = localStorage.getItem("refreshToken");
 
         if (!refresh) {
-          // إذا لم يوجد توكن تحديث، وجه المستخدم لتسجيل الدخول
           window.location.href = "/login";
           return Promise.reject(error);
         }
 
         try {
-          // استخدام الرابط الكامل وتجنب المسارات المختصرة
+         
           const { data } = await axios.post(
             `${BASE_URL}/Auth/token/refresh`,
             { refreshToken: refresh },
@@ -109,7 +104,6 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-
 
 export const signupUser = async (userData: any) => {
 
