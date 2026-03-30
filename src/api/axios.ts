@@ -10,20 +10,8 @@ export const api = axios.create({
   },
 });
 
-let isRefreshing = false;
-let failedQueue = [];
-
-const processQueue = (error, token = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) prom.reject(error);
-    else prom.resolve(token);
-  });
-  failedQueue = [];
-};
-
 
 api.interceptors.request.use((config) => {
-
   if (typeof window !== "undefined") {
     const token = localStorage.getItem("accessToken");
     if (token) {
@@ -37,73 +25,21 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-
-    if (
-      error.response?.status === 401 && 
-      !originalRequest._retry && 
-      !originalRequest.url.includes("/Auth/login")
-    ) {
-      
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then((token) => {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-            return api(originalRequest);
-          })
-          .catch((err) => Promise.reject(err));
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
+  (error) => {
+    if (error.response?.status === 401) {
       if (typeof window !== "undefined") {
-        const refresh = localStorage.getItem("refreshToken");
-
-        if (!refresh) {
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+        
+        if (!window.location.pathname.includes("/login")) {
           window.location.href = "/login";
-          return Promise.reject(error);
-        }
-
-        try {
-         
-          const { data } = await axios.post(
-            `${BASE_URL}/Auth/token/refresh`,
-            { refreshToken: refresh },
-            { headers: { 'ngrok-skip-browser-warning': 'true' } }
-          );
-
-          const { accessToken, refreshToken: newRefreshToken } = data;
-          
-          localStorage.setItem("accessToken", accessToken);
-          localStorage.setItem("refreshToken", newRefreshToken);
-
-          processQueue(null, accessToken);
-
-          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-          return api(originalRequest);
-
-        } catch (err) {
-          processQueue(err, null);
-          localStorage.removeItem("accessToken");
-          localStorage.removeItem("refreshToken");
-
-          if (!window.location.pathname.includes("/login")) {
-            window.location.href = "/login";
-          }
-          return Promise.reject(err);
-        } finally {
-          isRefreshing = false;
         }
       }
     }
-
     return Promise.reject(error);
   }
 );
+
 
 export const signupUser = async (userData: any) => {
 
