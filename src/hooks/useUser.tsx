@@ -17,29 +17,23 @@ export function useUser() {
       const decoded: any = jwtDecode(token);
       const userEmail = decoded.email || decoded.unique_name || decoded.name;
 
-      console.log("Fetching data for email:", userEmail);
-
       const allStudents = await getAllStudents();
       const currentUser = allStudents.find((s: any) => s.email === userEmail);
 
       if (currentUser) {
-        console.log(" User found in database:", currentUser);
-
         const fullProfile = await getStudentById(currentUser.id);
-
         localStorage.setItem("activeStudentId", fullProfile.id);
 
         return {
           ...decoded,
           ...fullProfile,
-          studentId: fullProfile.id,
+          id: fullProfile.id,
         };
       }
 
-      console.warn(" User not found in list, using token data only.");
-      return decoded;
+      return null;
     } catch (error) {
-      console.error(" Error fetching user data:", error);
+      console.error(error);
       return null;
     }
   };

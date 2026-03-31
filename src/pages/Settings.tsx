@@ -8,6 +8,7 @@ import ProfileInfoSection from "../Components/Settings/ProfileInfoSection";
 import NotificationSection from "../Components/Settings/NotificationSection";
 import ProfileEditModal from "../Components/Settings/ProfileEditModal";
 import ChangePasswordSection from "../Components/Settings/ChangePasswordSection";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function Settings() {
   const { user, updateProfile, isSaving } = useUser();
@@ -38,40 +39,63 @@ export default function Settings() {
     }
   }, [user]);
 
+  const queryClient = useQueryClient();
+
   const handleUpdate = async (e: any) => {
     e.preventDefault();
+
+    if (isSaving) return;
+
+    if (!formData.firstName || !formData.lastName || !formData.email) {
+      toast.error("يرجى ملء جميع الحقول");
+      return;
+    }
+
     const isEmailChanged = user?.email !== formData.email;
 
     try {
-      await updateProfile(formData);
-      setIsModalOpen(false);
+      const payload = {
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email: formData.email.trim(),
+      };
+
+      await updateProfile(payload);
 
       if (isEmailChanged) {
         toast.success(
-          "تم تحديث البريد الإلكتروني بنجاح. سيتم تحويلك لتسجيل الدخول.",
+          "تم تحديث البريد الإلكتروني بنجاح. يرجى تسجيل الدخول مجدداً.",
         );
+
+        queryClient.clear();
+
         await logoutUser();
-        navigate("/login", { replace: true });
+
+        window.location.href = "/login";
       } else {
         toast.success("تم تحديث البيانات بنجاح!");
+        setIsModalOpen(false);
       }
     } catch (err: any) {
-      toast.error(err.response?.data?.message || "حدث خطأ أثناء التحديث");
+      if (err.response?.status === 409) {
+        toast.error("هذا الايميل مستخدم بالفعل");
+      }
+      if (err.response?.status === 400) {
+        toast.error(
+          "حدث خطأ في البيانات المدخلة. يرجى التحقق وإعادة المحاولة.",
+        );
+      }
     }
   };
-
   return (
     <SettingsLayout>
       <ProfileInfoSection user={user} onEdit={() => setIsModalOpen(true)} />
-
       <ChangePasswordSection />
-
       <NotificationSection
         notifications={notifications}
         setNotifications={setNotifications}
         currentSessionTitle={currentSessionTitle}
       />
-
       <ProfileEditModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

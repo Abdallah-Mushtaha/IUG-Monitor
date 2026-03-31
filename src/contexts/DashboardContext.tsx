@@ -24,7 +24,8 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     queryKey: ["sessions"],
     queryFn: getAllSessions,
     select: (data) => data.map((s: any) => ({ ...s, timestamp: s.createdAt })),
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
+    refetchOnMount: true,
   });
 
   const deleteMutation = useMutation({

@@ -28,9 +28,17 @@ export const useForgotPassword = () => {
 
     setIsLoading(true);
     try {
-      await forgotPassword(email);
+      const responseData = await forgotPassword(email);
+
+      console.log("Forgot Password Response:", responseData);
+
       setStep("reset");
     } catch (err: any) {
+      console.error(
+        "Forgot Password Error:",
+        err.response?.data || err.message,
+      );
+
       const serverData = err.response?.data;
       const message =
         serverData?.errors?.email?.[0] ||

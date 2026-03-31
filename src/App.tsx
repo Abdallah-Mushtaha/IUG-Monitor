@@ -10,7 +10,16 @@ import ForgotPassword from "./pages/ForgotPassword";
 import Analytical from "./pages/Analytical";
 import { ToastContainer } from "react-toastify";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: true,
+      staleTime: 0,
+    },
+  },
+});
 
 function App() {
   return (

@@ -28,6 +28,13 @@ export function useDashboardLogic() {
   const abortControllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    const token = localStorage.getItem("accessToken");
+    if (token && chatSessions.length === 0) {
+      fetchSessions();
+    }
+  }, [fetchSessions, chatSessions.length]);
+
+  useEffect(() => {
     return () => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
@@ -149,10 +156,32 @@ export function useDashboardLogic() {
   });
 
   const chatMutation = useMutation({
-    mutationFn: (newMessage: string) => {
+    mutationFn: async (newMessage: string) => {
       handleStopAction();
       abortControllerRef.current = new AbortController();
-      return sendMessageToChat(newMessage, abortControllerRef.current.signal);
+
+      let payload: any = { message: newMessage };
+
+      if (currentSessionId) {
+        try {
+          const versions = await getSessionVersions(currentSessionId);
+
+          if (versions && versions.length > 0) {
+            const latestVersionId = versions[versions.length - 1].id;
+
+            payload = {
+              sessionId: currentSessionId,
+              versionId: latestVersionId,
+              message: newMessage,
+            };
+          }
+        } catch (err: any) {
+          console.error("Failed to fetch versions, sending message only:", err);
+          payload = { message: newMessage };
+        }
+      }
+
+      return sendMessageToChat(payload, abortControllerRef.current.signal);
     },
     onMutate: async (newMessage) => {
       const userMsg = {
@@ -189,17 +218,7 @@ export function useDashboardLogic() {
           },
         ]);
       } else {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: "error",
-            role: "assistant",
-            content:
-              "عذراً، حدث خطأ أثناء إرسال رسالتك. يرجى المحاولة مرة أخرى.",
-            timestamp: new Date().toISOString(),
-            isNew: true,
-          },
-        ]);
+        toast.error("عذراً، حدث خطأ أثناء إرسال الرسالة.");
       }
       abortControllerRef.current = null;
     },

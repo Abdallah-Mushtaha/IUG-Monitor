@@ -1,44 +1,99 @@
 import axios from "axios";
 
-const BASE_URL = "https://iug-research-monitor.runasp.net/api/v1";
-
 export const api = axios.create({
-  baseURL: BASE_URL,
+  baseURL: "/api/v1",
   headers: {
     "Accept": "application/json",
     "Content-Type": "application/json",
   },
 });
 
+let isRefreshing = false;
+let failedQueue: any[] = [];
+
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) prom.reject(error);
+    else prom.resolve(token);
+  });
+  failedQueue = [];
+};
 
 api.interceptors.request.use((config) => {
-  if (typeof window !== "undefined") {
-    const token = localStorage.getItem("accessToken");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+  const token = localStorage.getItem("accessToken");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
   config.headers['ngrok-skip-browser-warning'] = 'true';
   return config;
-}, (error) => Promise.reject(error));
-
+});
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      if (typeof window !== "undefined") {
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url.includes("/Auth/login")) {
+      
+      const refresh = localStorage.getItem("refreshToken");
+      if (!refresh) return Promise.reject(error);
+
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return api(originalRequest);
+          })
+          .catch((err) => Promise.reject(err));
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        const { data } = await axios.post(
+          "https://iug-research-monitor.runasp.net/api/v1/Auth/token/refresh",
+          JSON.stringify(refresh),
+          { 
+            headers: { 
+              'Content-Type': 'application/json',
+              'ngrok-skip-browser-warning': 'true' 
+            } 
+          }
+        );
+
+        const { accessToken, refreshToken: newRefreshToken } = data;
+        localStorage.setItem("accessToken", accessToken);
+        localStorage.setItem("refreshToken", newRefreshToken);
+
+        processQueue(null, accessToken);
+
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+        return api(originalRequest);
+
+      } catch (err) {
+        processQueue(err, null);
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
-        
+
         if (!window.location.pathname.includes("/login")) {
           window.location.href = "/login";
         }
+        return Promise.reject(err);
+      } finally {
+        isRefreshing = false;
       }
     }
+
     return Promise.reject(error);
   }
 );
+
+
+
+//  Another Request Oporation
 
 
 export const signupUser = async (userData: any) => {
@@ -76,31 +131,26 @@ export const loginUser = async (credentials: { email: string; password: any }) =
 
 
 export const refreshToken = async () => {
-
   const refresh = localStorage.getItem("refreshToken");
-
-  const { data } = await api.post("/Auth/token/refresh", { refreshToken: refresh });
-
+ 
+  const { data } = await api.post("/Auth/token/refresh", JSON.stringify(refresh), {
+    headers: { "Content-Type": "application/json" }
+  });
   return data;
-
 };
-
 
 
 export const logoutUser = async () => {
-
   try {
-
     await api.post("/Auth/logout");
-
+  } catch (error) {
+    console.error("Logout request failed", error);
   } finally {
-
     localStorage.clear();
-
+    sessionStorage.clear();
+    
   }
-
 };
-
 
 
 export const forgotPassword = async (email: string) => {
@@ -231,13 +281,18 @@ export const getStudentById = async (id: string) => {
   const { data } = await api.get(`/students/${id}`);
   return data;
 };
-export const sendMessageToChat = async (message: string,signal?: AbortSignal) => {
-  const { data } = await api.post(`/sessions/send-message`, JSON.stringify(message), {
+
+export const sendMessageToChat = async (
+  payload: { sessionId?: string; versionId?: string; message: string },
+  signal?: AbortSignal
+) => {
+  const { data } = await api.post(`/sessions/send-message`, payload, {
     headers: { "Content-Type": "application/json" },
     signal
   });
   return data;
 };
+
 export const deleteChatSession = async (sessionId: string) => {
   const { data } = await api.delete(`/sessions/${sessionId}`, {
     headers: { "Accept": "text/plain" }
