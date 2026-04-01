@@ -1,26 +1,38 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { forgotPassword, resetPassword } from "../api/axios";
 
 type Step = "email" | "reset" | "success";
 
 export const useForgotPassword = () => {
+  const [searchParams] = useSearchParams();
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
+  const [token, setToken] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    const emailParam = searchParams.get("email");
+    const tokenParam = searchParams.get("token");
+
+    if (emailParam && tokenParam) {
+      setEmail(emailParam);
+      setToken(tokenParam);
+      setStep("reset");
+    }
+  }, [searchParams]);
+
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
-
     const result = z
       .string()
       .email("صيغة البريد الإلكتروني غير صحيحة")
       .safeParse(email);
-
     if (!result.success) {
       setErrors({ email: result.error.issues[0].message });
       return;
@@ -28,23 +40,12 @@ export const useForgotPassword = () => {
 
     setIsLoading(true);
     try {
-      const responseData = await forgotPassword(email);
-
-      console.log("Forgot Password Response:", responseData);
-
-      setStep("reset");
+      await forgotPassword(email);
+      const gmailUrl = `https://mail.google.com/mail/u/${email}/#inbox`;
+      window.open(gmailUrl, "_blank");
     } catch (err: any) {
-      console.error(
-        "Forgot Password Error:",
-        err.response?.data || err.message,
-      );
-
       const serverData = err.response?.data;
-      const message =
-        serverData?.errors?.email?.[0] ||
-        serverData?.title ||
-        "حدث خطأ أثناء إرسال الطلب";
-      setErrors({ email: message });
+      setErrors({ email: serverData?.title || "حدث خطأ أثناء إرسال الطلب" });
     } finally {
       setIsLoading(false);
     }
@@ -52,6 +53,8 @@ export const useForgotPassword = () => {
 
   const handlePasswordReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrors({});
+
     const result = z
       .object({
         newPassword: z
@@ -78,7 +81,7 @@ export const useForgotPassword = () => {
     try {
       await resetPassword({
         email: email,
-        token: "default-token",
+        token: token,
         newPassword: newPassword,
       });
       setStep("success");
