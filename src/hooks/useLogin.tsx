@@ -54,14 +54,23 @@ export const useLogin = () => {
       }
     },
     onError: (error: any) => {
-      const serverMsg =
-        error?.response?.data?.detail || error?.response?.data?.message || "";
+      // طباعة الخطأ في الكونسول للتأكد من بنية البيانات القادمة
+      console.log("Login Error Full Response:", error.response);
 
-      // التحقق من رسالة التوثيق لفتح البوب اب تلقائياً
+      const status = error?.response?.status;
+      const data = error?.response?.data;
+      const serverMsg = (
+        data?.detail ||
+        data?.message ||
+        data?.title ||
+        ""
+      ).toLowerCase();
+
       if (
-        error.code === "ERR_FAILED" ||
-        serverMsg.includes("confirm your email") ||
-        serverMsg.includes("not confirmed")
+        status === 500 ||
+        status === 400 ||
+        serverMsg.includes("confirm") ||
+        serverMsg.includes("verify")
       ) {
         setShowConfirmModal(true);
       }
@@ -73,25 +82,22 @@ export const useLogin = () => {
     const data = error?.response?.data;
     const serverMsg = (
       data?.detail ||
-      data?.title ||
       data?.message ||
+      data?.title ||
       ""
     ).toLowerCase();
 
-    if (
-      serverMsg.includes("confirm your email") ||
-      serverMsg.includes("not confirmed")
-    ) {
+    if (serverMsg.includes("confirm") || serverMsg.includes("email")) {
       return "يجب عليك تأكيد بريدك الإلكتروني قبل تسجيل الدخول.";
     }
 
     if (status === 401) return "الإيميل أو كلمة المرور غير صحيحة.";
     if (status === 400) return "بيانات الدخول غير مكتملة أو خاطئة.";
-    if (status === 500) {
-      return "حدث خطأ في الخادم، غالباً الحساب يحتاج لتوثيق.";
-    }
 
-    return "حدث خطأ غير متوقع، حاول مرة أخرى.";
+    if (status === 500)
+      return "فشل تسجيل الدخول، يرجى تفعيل الحساب أو المحاولة لاحقاً.";
+
+    return "حدث خطأ في الاتصال بالسيرفر.";
   };
 
   const handleChange = (field: string, value: string) => {
