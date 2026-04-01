@@ -18,17 +18,18 @@ export default function Login() {
     rememberMe,
     setRememberMe,
     mutation,
+    confirmMutation,
     handleChange,
     handleSubmit,
     getErrorMessage,
     showConfirmModal,
-    setShowConfirmModal,
     isEmailConfirmed,
+    handleConfirmAndLogin,
   } = useLogin();
 
   useEffect(() => {
     if (mutation.isSuccess) {
-      toast.success("تم تسجيل الدخول بنجاح! جاري التحويل...");
+      toast.success("تم تسجيل الدخول بنجاح!");
     }
   }, [mutation.isSuccess]);
 
@@ -42,33 +43,27 @@ export default function Login() {
         description="سجل دخولك لمتابعة أبحاثك وإدارة مستنداتك الأكاديمية بسهولة."
         highlightIndex={2}
       />
-
-      <div className="w-full lg:w-[60%] flex flex-col bg-[#fdfdfd] h-full overflow-y-auto scrollbar-hide">
+      <div className="w-full lg:w-[60%] flex flex-col bg-[#fdfdfd] h-full overflow-y-auto">
         <Header />
-        <div className="flex-1 flex items-start lg:items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div className="flex-1 flex items-start lg:items-center justify-center p-4">
           <div className="w-full max-w-[450px]">
             <div className="mb-6">
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-800">
                 تسجيل الدخول
               </h2>
               <div className="h-1 w-10 bg-blue-600 rounded-full mt-1"></div>
             </div>
 
             {mutation.isError && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 rounded-xl flex items-center gap-2 text-xs animate-in fade-in duration-300">
+              <div className="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 rounded-xl flex items-center gap-2 text-xs">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <p>{getErrorMessage(mutation.error)}</p>
               </div>
             )}
 
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{
-                duration: 0.6,
-                ease: [0.2, 0.65, 0.3, 0.9],
-                delay: 0.1,
-              }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
               className="w-full max-w-[420px]"
             >
               <LoginForm
@@ -83,8 +78,7 @@ export default function Login() {
                 handleSubmit={handleSubmit}
               />
             </motion.div>
-
-            <div className="mt-6 border-t border-slate-100 pt-6 pb-12 lg:pb-0">
+            <div className="mt-6 border-t border-slate-100 pt-6">
               <LoginFooter />
             </div>
           </div>
@@ -95,7 +89,8 @@ export default function Login() {
         <ConfirmEmailModal
           email={formData.email}
           isConfirmed={isEmailConfirmed}
-          onClose={() => setShowConfirmModal(false)}
+          isLoading={confirmMutation.isPending}
+          onClose={handleConfirmAndLogin}
         />
       )}
     </div>
