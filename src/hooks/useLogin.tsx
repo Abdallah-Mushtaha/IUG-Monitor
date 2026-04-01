@@ -54,7 +54,15 @@ export const useLogin = () => {
       }
     },
     onError: (error: any) => {
-      if (error.message === "Network Error" || error.code === "ERR_FAILED") {
+      const serverMsg =
+        error?.response?.data?.detail || error?.response?.data?.message || "";
+
+      // التحقق من رسالة التوثيق لفتح البوب اب تلقائياً
+      if (
+        error.code === "ERR_FAILED" ||
+        serverMsg.includes("confirm your email") ||
+        serverMsg.includes("not confirmed")
+      ) {
         setShowConfirmModal(true);
       }
     },
@@ -63,11 +71,27 @@ export const useLogin = () => {
   const getErrorMessage = (error: any) => {
     const status = error?.response?.status;
     const data = error?.response?.data;
-    const serverMsg = data?.detail || data?.title || data?.message;
+    const serverMsg = (
+      data?.detail ||
+      data?.title ||
+      data?.message ||
+      ""
+    ).toLowerCase();
+
+    if (
+      serverMsg.includes("confirm your email") ||
+      serverMsg.includes("not confirmed")
+    ) {
+      return "يجب عليك تأكيد بريدك الإلكتروني قبل تسجيل الدخول.";
+    }
 
     if (status === 401) return "الإيميل أو كلمة المرور غير صحيحة.";
     if (status === 400) return "بيانات الدخول غير مكتملة أو خاطئة.";
-    return serverMsg || "حدث خطأ، تأكد من اتصالك أو بريدك.";
+    if (status === 500) {
+      return "حدث خطأ في الخادم، غالباً الحساب يحتاج لتوثيق.";
+    }
+
+    return "حدث خطأ غير متوقع، حاول مرة أخرى.";
   };
 
   const handleChange = (field: string, value: string) => {
