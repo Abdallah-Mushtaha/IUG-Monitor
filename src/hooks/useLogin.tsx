@@ -20,6 +20,10 @@ export const useLogin = () => {
       setIsEmailConfirmed(true);
       setShowConfirmModal(true);
     },
+    onError: (error: any) => {
+      console.error("Confirmation Error:", error);
+      setIsEmailConfirmed(false);
+    },
   });
 
   useEffect(() => {
@@ -54,9 +58,6 @@ export const useLogin = () => {
       }
     },
     onError: (error: any) => {
-      // طباعة الخطأ في الكونسول للتأكد من بنية البيانات القادمة
-      console.log("Login Error Full Response:", error.response);
-
       const status = error?.response?.status;
       const data = error?.response?.data;
       const serverMsg = (
@@ -66,12 +67,8 @@ export const useLogin = () => {
         ""
       ).toLowerCase();
 
-      if (
-        status === 500 ||
-        status === 400 ||
-        serverMsg.includes("confirm") ||
-        serverMsg.includes("verify")
-      ) {
+      if (status === 500 && serverMsg.includes("confirm")) {
+        setIsEmailConfirmed(false);
         setShowConfirmModal(true);
       }
     },
@@ -90,13 +87,10 @@ export const useLogin = () => {
     if (serverMsg.includes("confirm") || serverMsg.includes("email")) {
       return "يجب عليك تأكيد بريدك الإلكتروني قبل تسجيل الدخول.";
     }
-
     if (status === 401) return "الإيميل أو كلمة المرور غير صحيحة.";
     if (status === 400) return "بيانات الدخول غير مكتملة أو خاطئة.";
-
     if (status === 500)
       return "فشل تسجيل الدخول، يرجى تفعيل الحساب أو المحاولة لاحقاً.";
-
     return "حدث خطأ في الاتصال بالسيرفر.";
   };
 
