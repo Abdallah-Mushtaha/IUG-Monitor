@@ -1,32 +1,48 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { loginUser } from "../api/axios";
+import { loginUser, confirmEmail } from "../api/axios";
 import { validateLoginForm } from "../utils/validationUtils";
 
 export const useLogin = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [isEmailConfirmed, setIsEmailConfirmed] = useState(false);
+
+  const confirmMutation = useMutation({
+    mutationFn: confirmEmail,
+    onSuccess: () => {
+      setIsEmailConfirmed(true);
+      setShowConfirmModal(true);
+    },
+  });
 
   useEffect(() => {
-    const savedEmail = localStorage.getItem("rememberedEmail");
-    if (savedEmail) {
-      setFormData((prev) => ({ ...prev, email: savedEmail }));
-      setRememberMe(true);
+    const emailParam = searchParams.get("email");
+    const tokenParam = searchParams.get("token");
+
+    if (emailParam && tokenParam) {
+      setFormData((prev) => ({ ...prev, email: emailParam }));
+      confirmMutation.mutate({ email: emailParam, token: tokenParam });
+    } else {
+      const savedEmail = localStorage.getItem("rememberedEmail");
+      if (savedEmail) {
+        setFormData((prev) => ({ ...prev, email: savedEmail }));
+        setRememberMe(true);
+      }
     }
-  }, []);
+  }, [searchParams]);
 
   const mutation = useMutation({
     mutationFn: loginUser,
     onSuccess: (data) => {
-      if (rememberMe) {
-        localStorage.setItem("rememberedEmail", formData.email);
-      } else {
-        localStorage.removeItem("rememberedEmail");
-      }
+      if (rememberMe) localStorage.setItem("rememberedEmail", formData.email);
+      else localStorage.removeItem("rememberedEmail");
 
       const token = data.accessToken || data.AccessToken;
       const refresh = data.refreshToken || data.RefreshToken;
@@ -37,6 +53,11 @@ export const useLogin = () => {
         setTimeout(() => navigate("/dashboard"), 100);
       }
     },
+    onError: (error: any) => {
+      if (error.message === "Network Error" || error.code === "ERR_FAILED") {
+        setShowConfirmModal(true);
+      }
+    },
   });
 
   const getErrorMessage = (error: any) => {
@@ -44,25 +65,11 @@ export const useLogin = () => {
     const data = error?.response?.data;
     const serverMsg = data?.detail || data?.title || data?.message;
 
-    if (
-      status === 401 ||
-      serverMsg?.includes("Invalid") ||
-      serverMsg?.includes("not found")
-    ) {
-      return "الإيميل أو كلمة المرور غير صحيحة.";
-    }
-
-    switch (status) {
-      case 400:
-        return "بيانات الدخول غير مكتملة أو خاطئة.";
-      case 404:
-        return "الحساب غير موجود، يرجى التأكد من البيانات.";
-      case 500:
-        return "يرجى التحقق من صحة بياناتك المدخله .";
-      default:
-        return serverMsg || "حدث خطأ غير متوقع، حاول مرة أخرى.";
-    }
+    if (status === 401) return "الإيميل أو كلمة المرور غير صحيحة.";
+    if (status === 400) return "بيانات الدخول غير مكتملة أو خاطئة.";
+    return serverMsg || "حدث خطأ، تأكد من اتصالك أو بريدك.";
   };
+
   const handleChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: "" }));
@@ -89,5 +96,8 @@ export const useLogin = () => {
     handleChange,
     handleSubmit,
     getErrorMessage,
+    showConfirmModal,
+    setShowConfirmModal,
+    isEmailConfirmed,
   };
 };

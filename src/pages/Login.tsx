@@ -7,6 +7,7 @@ import LoginForm from "../Components/Login/LoginForm";
 import { useLogin } from "../hooks/useLogin";
 import AuthSidebar from "../Components/sharedComponents/AuthSidebar";
 import { motion } from "framer-motion";
+import ConfirmEmailModal from "../Components/Login/EmailConfirmModal";
 
 export default function Login() {
   const {
@@ -20,6 +21,9 @@ export default function Login() {
     handleChange,
     handleSubmit,
     getErrorMessage,
+    showConfirmModal,
+    setShowConfirmModal,
+    isEmailConfirmed,
   } = useLogin();
 
   useEffect(() => {
@@ -86,6 +90,14 @@ export default function Login() {
           </div>
         </div>
       </div>
+
+      {showConfirmModal && (
+        <ConfirmEmailModal
+          email={formData.email}
+          isConfirmed={isEmailConfirmed}
+          onClose={() => setShowConfirmModal(false)}
+        />
+      )}
     </div>
   );
 }

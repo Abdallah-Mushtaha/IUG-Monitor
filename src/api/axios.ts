@@ -128,7 +128,10 @@ export const loginUser = async (credentials: { email: string; password: any }) =
 
 };
 
-
+export const confirmEmail = async (payload: { email: string; token: string }) => {
+  const { data } = await api.post("/Auth/confirm-email", payload);
+  return data;
+};
 
 export const refreshToken = async () => {
   const refresh = localStorage.getItem("refreshToken");
