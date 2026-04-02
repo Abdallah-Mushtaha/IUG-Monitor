@@ -66,9 +66,11 @@ api.interceptors.response.use(
 
       try {
         const storedRefreshToken = localStorage.getItem('refreshToken');
+        if (!storedRefreshToken) throw new Error("No refresh token");
+
         const { data, headers } = await axios.post(
           "https://iug-research-monitor.runasp.net/api/v1/Auth/token/refresh",
-          storedRefreshToken ? `"${storedRefreshToken}"` : "", 
+          `"${storedRefreshToken}"`, 
           { 
             withCredentials: true, 
             headers: { 
@@ -105,6 +107,35 @@ api.interceptors.response.use(
   }
 );
 
+export const refreshTokenRequest = async () => {
+  const storedRefreshToken = localStorage.getItem('refreshToken');
+  if (!storedRefreshToken) throw new Error("No refresh token found");
+
+  const response = await axios.post(
+    "https://iug-research-monitor.runasp.net/api/v1/Auth/token/refresh", 
+    `"${storedRefreshToken}"`, 
+    { 
+      withCredentials: true,
+      headers: {
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': 'true'
+      }
+    }
+  );
+  
+  const data = response.data;
+  const nextRefreshToken = response.headers['x-refresh-token'];
+  
+  if (nextRefreshToken) {
+    localStorage.setItem('refreshToken', nextRefreshToken);
+  }
+
+  if (data.accessToken) {
+    setAccessToken(data.accessToken);
+  }
+  return data;
+};
+
 export const signupUser = async (userData: any) => {
   const { data } = await api.post("/Auth/register-student", userData);
   return data;
@@ -130,25 +161,6 @@ export const confirmEmail = async (payload: { email: string; token: string }) =>
   return data;
 };
 
-export const refreshTokenRequest = async () => {
-  const storedRefreshToken = localStorage.getItem('refreshToken');
-  const response = await api.post("/Auth/token/refresh", 
-    storedRefreshToken ? `"${storedRefreshToken}"` : "", 
-    { withCredentials: true }
-  );
-  
-  const data = response.data;
-  const nextRefreshToken = response.headers['x-refresh-token'];
-  
-  if (nextRefreshToken) {
-    localStorage.setItem('refreshToken', nextRefreshToken);
-  }
-
-  if (data.accessToken) {
-    setAccessToken(data.accessToken);
-  }
-  return data;
-};
 
 export const logoutUser = async () => {
   try {
