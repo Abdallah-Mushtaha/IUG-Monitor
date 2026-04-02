@@ -3,6 +3,8 @@ import {
   updateStudentProfile,
   getAllStudents,
   getStudentById,
+  refreshTokenRequest,
+  getAccessToken,
 } from "../api/axios";
 import { jwtDecode } from "jwt-decode";
 
@@ -10,30 +12,30 @@ export function useUser() {
   const queryClient = useQueryClient();
 
   const fetchUserData = async () => {
-    const token = localStorage.getItem("accessToken");
-    if (!token) return null;
+    let token = getAccessToken();
+
+    if (!token) {
+      try {
+        const refreshData = await refreshTokenRequest();
+        token = refreshData.accessToken;
+      } catch (err) {
+        return null;
+      }
+    }
 
     try {
-      const decoded: any = jwtDecode(token);
+      const decoded: any = jwtDecode(token!);
       const userEmail = decoded.email || decoded.unique_name || decoded.name;
-
       const allStudents = await getAllStudents();
       const currentUser = allStudents.find((s: any) => s.email === userEmail);
 
       if (currentUser) {
         const fullProfile = await getStudentById(currentUser.id);
         localStorage.setItem("activeStudentId", fullProfile.id);
-
-        return {
-          ...decoded,
-          ...fullProfile,
-          id: fullProfile.id,
-        };
+        return { ...decoded, ...fullProfile, id: fullProfile.id };
       }
-
       return null;
     } catch (error) {
-      console.error(error);
       return null;
     }
   };
@@ -42,7 +44,6 @@ export function useUser() {
     queryKey: ["user"],
     queryFn: fetchUserData,
     staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 10,
     retry: false,
   });
 
@@ -50,7 +51,7 @@ export function useUser() {
     mutationFn: async (updatedData: any) => {
       const targetId =
         userQuery.data?.id || localStorage.getItem("activeStudentId");
-      if (!targetId) throw new Error("Student ID is missing");
+      if (!targetId) throw new Error("ID missing");
       return await updateStudentProfile(targetId, updatedData);
     },
     onSuccess: () => {

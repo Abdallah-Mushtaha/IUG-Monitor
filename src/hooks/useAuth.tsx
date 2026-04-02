@@ -1,42 +1,55 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  getAccessToken,
+  refreshTokenRequest,
+  setAccessToken,
+} from "../api/axios";
+import { jwtDecode } from "jwt-decode";
 
 export function useAuth() {
   const navigate = useNavigate();
   const [user, setUser] = useState<{ name: string; id: string } | null>(null);
   const [loading, setLoading] = useState(true);
+  const isRefreshing = useRef(false);
 
   useEffect(() => {
-    const checkAuth = () => {
-      const token = localStorage.getItem("accessToken");
+    const checkAuth = async () => {
+      let token = getAccessToken();
 
-      if (!token) {
-        setLoading(false);
-        if (
-          !window.location.pathname.includes("/login") &&
-          !window.location.pathname.includes("/signup")
-        ) {
+      if (!token && !isRefreshing.current) {
+        isRefreshing.current = true;
+        try {
+          const data = await refreshTokenRequest();
+          token = data.accessToken;
+          setAccessToken(token);
+        } catch (error) {
+          setLoading(false);
+          if (
+            !window.location.pathname.includes("/login") &&
+            !window.location.pathname.includes("/signup")
+          ) {
+            navigate("/login");
+          }
+          return;
+        } finally {
+          isRefreshing.current = false;
+        }
+      }
+
+      if (token) {
+        try {
+          const decoded: any = jwtDecode(token);
+          setUser({
+            name: decoded.name || decoded.email?.split("@")[0] || "User",
+            id: (decoded.sub || decoded.id) as string,
+          });
+        } catch (error) {
           navigate("/login");
         }
-        return;
       }
 
-      try {
-        const base64Url = token.split(".")[1];
-        const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-        const payload = JSON.parse(window.atob(base64));
-
-        setUser({
-          name: payload.name || payload.email?.split("@")[0] || "User",
-          id: (payload.sub || payload.id) as string,
-        });
-      } catch (error) {
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        navigate("/login");
-      } finally {
-        setLoading(false);
-      }
+      setLoading(false);
     };
 
     checkAuth();
