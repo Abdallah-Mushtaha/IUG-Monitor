@@ -13,6 +13,7 @@ export default function Login() {
   const {
     formData,
     errors,
+    errorMessage,
     showPassword,
     setShowPassword,
     rememberMe,
@@ -21,7 +22,6 @@ export default function Login() {
     confirmMutation,
     handleChange,
     handleSubmit,
-    getErrorMessage,
     showConfirmModal,
     isEmailConfirmed,
     handleConfirmAndLogin,
@@ -54,10 +54,10 @@ export default function Login() {
               <div className="h-1 w-10 bg-blue-600 rounded-full mt-1"></div>
             </div>
 
-            {mutation.isError && (
+            {errorMessage && (
               <div className="mb-4 p-3 bg-red-50 border border-red-100 text-red-600 rounded-xl flex items-center gap-2 text-xs">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <p>{getErrorMessage(mutation.error)}</p>
+                <p>{errorMessage}</p>
               </div>
             )}
 

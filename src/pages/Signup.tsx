@@ -48,7 +48,9 @@ export default function Signup() {
   });
   useEffect(() => {
     if (mutation.isSuccess) {
-      toast.success("تم انشاء الحساب  بنجاح! جاري التحويل...");
+      toast.success(
+        "تم إنشاء الحساب بنجاح. يُرجى التحقق من بريدك الإلكتروني لتوثيق الحساب.",
+      );
     }
   }, [mutation.isSuccess]);
 

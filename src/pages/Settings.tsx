@@ -13,12 +13,17 @@ import { useQueryClient } from "@tanstack/react-query";
 export default function Settings() {
   const { user, updateProfile, isSaving } = useUser();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
     email: "",
+    dateOfBirth: "",
+    gender: "",
+    university: "",
+    major: "",
   });
 
   const [notifications, setNotifications] = useState({
@@ -35,11 +40,13 @@ export default function Settings() {
         firstName: user.firstName || "",
         lastName: user.lastName || "",
         email: user.email || "",
+        dateOfBirth: user.dateOfBirth ? user.dateOfBirth.split("T")[0] : "",
+        gender: user.gender || "",
+        university: user.university || "",
+        major: user.major || "",
       });
     }
   }, [user]);
-
-  const queryClient = useQueryClient();
 
   const handleUpdate = async (e: any) => {
     e.preventDefault();
@@ -47,7 +54,7 @@ export default function Settings() {
     if (isSaving) return;
 
     if (!formData.firstName || !formData.lastName || !formData.email) {
-      toast.error("يرجى ملء جميع الحقول");
+      toast.error("يرجى ملء الحقول الأساسية");
       return;
     }
 
@@ -58,44 +65,48 @@ export default function Settings() {
         firstName: formData.firstName.trim(),
         lastName: formData.lastName.trim(),
         email: formData.email.trim(),
+        dateOfBirth: formData.dateOfBirth
+          ? new Date(formData.dateOfBirth).toISOString()
+          : null,
+        gender: formData.gender,
+        university: formData.university.trim(),
+        major: formData.major.trim(),
       };
 
       await updateProfile(payload);
 
       if (isEmailChanged) {
-        toast.success(
-          "تم تحديث البريد الإلكتروني بنجاح. يرجى تسجيل الدخول مجدداً.",
-        );
-
+        toast.success("تم تحديث البريد الإلكتروني. يرجى تسجيل الدخول مجدداً.");
         queryClient.clear();
-
         await logoutUser();
-
         window.location.href = "/login";
       } else {
-        toast.success("تم تحديث البيانات بنجاح!");
+        toast.success("تم تحديث كافة البيانات الشخصية بنجاح!");
         setIsModalOpen(false);
       }
     } catch (err: any) {
       if (err.response?.status === 409) {
-        toast.error("هذا الايميل مستخدم بالفعل");
-      }
-      if (err.response?.status === 400) {
-        toast.error(
-          "حدث خطأ في البيانات المدخلة. يرجى التحقق وإعادة المحاولة.",
-        );
+        toast.error("هذا البريد الإلكتروني مستخدم بالفعل");
+      } else if (err.response?.status === 400) {
+        toast.error("خطأ في البيانات المدخلة، يرجى التحقق من الصيغة.");
+      } else {
+        toast.error("فشل تحديث البيانات، حاول مرة أخرى لاحقاً.");
       }
     }
   };
+
   return (
     <SettingsLayout>
       <ProfileInfoSection user={user} onEdit={() => setIsModalOpen(true)} />
+
       <ChangePasswordSection />
+
       <NotificationSection
         notifications={notifications}
         setNotifications={setNotifications}
         currentSessionTitle={currentSessionTitle}
       />
+
       <ProfileEditModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

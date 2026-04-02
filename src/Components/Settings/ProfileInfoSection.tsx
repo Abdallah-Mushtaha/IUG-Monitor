@@ -6,6 +6,10 @@ import {
   ChevronDown,
   ChevronUp,
   UserCircle,
+  Calendar,
+  Layers,
+  School,
+  VenetianMask,
 } from "lucide-react";
 import ProfileInfoSkeleton from "./ProfileInfoSkeleton";
 
@@ -32,6 +36,33 @@ export default function ProfileInfoSection({ user, onEdit }: any) {
       value: user.email,
       icon: <Mail className="w-5 h-5" />,
     },
+    {
+      label: "تاريخ الميلاد",
+      value: user.dateOfBirth
+        ? new Date(user.dateOfBirth).toLocaleDateString("ar-EG")
+        : "---",
+      icon: <Calendar className="w-5 h-5" />,
+    },
+    {
+      label: "الجنس",
+      value:
+        user.gender === "Male"
+          ? "ذكر"
+          : user.gender === "Female"
+            ? "أنثى"
+            : user.gender,
+      icon: <VenetianMask className="w-5 h-5" />,
+    },
+    {
+      label: "الجامعة",
+      value: user.university,
+      icon: <School className="w-5 h-5" />,
+    },
+    {
+      label: "التخصص",
+      value: user.major,
+      icon: <Layers className="w-5 h-5" />,
+    },
   ];
 
   return (
@@ -50,7 +81,9 @@ export default function ProfileInfoSection({ user, onEdit }: any) {
             <h3 className="text-md font-bold text-gray-900">
               البيانات الشخصية
             </h3>
-            <p className="text-xs text-gray-500">إدارة معلوماتك الأساسية</p>
+            <p className="text-xs text-gray-500">
+              إدارة معلوماتك الأساسية والأكاديمية
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -63,7 +96,7 @@ export default function ProfileInfoSection({ user, onEdit }: any) {
       </button>
 
       <div
-        className={`transition-all duration-300 ease-in-out overflow-hidden ${isExpanded ? "max-h-[600px] opacity-100" : "max-h-0 opacity-0"}`}
+        className={`transition-all duration-300 ease-in-out overflow-hidden ${isExpanded ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0"}`}
       >
         <div className="p-6 border-t border-gray-100">
           <div

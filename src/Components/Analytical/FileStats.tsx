@@ -26,7 +26,7 @@ export default function FileStats({
       <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
         <p className="text-gray-600 text-sm font-semibold">متوسط الدرجات</p>
         <p className="text-3xl font-bold text-blue-600 mt-2">
-          {averageScore > 0 ? `${averageScore}%` : "-"}
+          {averageScore > 0 ? `${Math.round(averageScore)}%` : "-"}
         </p>
       </div>
     </div>

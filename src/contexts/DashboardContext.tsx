@@ -1,6 +1,11 @@
-import React, { createContext, useContext, useMemo } from "react";
+import React, { createContext, useContext, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getAllSessions, deleteChatSession } from "../api/axios";
+import {
+  getAllSessions,
+  deleteChatSession,
+  getAccessToken,
+} from "../api/axios";
+import { useAuth } from "../hooks/useAuth";
 
 interface DashboardContextType {
   chatSessions: any[];
@@ -15,17 +20,19 @@ const DashboardContext = createContext<DashboardContextType | undefined>(
 
 export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
+  const { user, loading: authLoading } = useAuth();
+  const token = getAccessToken();
 
   const {
     data: chatSessions = [],
     isLoading: isLoadingSessions,
     refetch,
   } = useQuery({
-    queryKey: ["sessions"],
+    queryKey: ["sessions", token],
     queryFn: getAllSessions,
     select: (data) => data.map((s: any) => ({ ...s, timestamp: s.createdAt })),
-    staleTime: 0,
-    refetchOnMount: true,
+    enabled: !!token && !authLoading,
+    staleTime: 1000 * 60 * 5,
   });
 
   const deleteMutation = useMutation({
@@ -38,11 +45,11 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       chatSessions,
-      isLoadingSessions,
+      isLoadingSessions: isLoadingSessions || authLoading,
       fetchSessions: refetch,
       deleteSession: (id: string) => deleteMutation.mutate(id),
     }),
-    [chatSessions, isLoadingSessions, refetch, deleteMutation],
+    [chatSessions, isLoadingSessions, authLoading, refetch, deleteMutation],
   );
 
   return (

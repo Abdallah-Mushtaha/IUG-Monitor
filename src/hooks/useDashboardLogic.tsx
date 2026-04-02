@@ -8,6 +8,7 @@ import {
   uploadDocument,
   getSessionVersions,
   sendMessageToChat,
+  getAccessToken,
 } from "../api/axios";
 import { deleteChatSession } from "../api/axios";
 import { toast } from "react-toastify";
@@ -27,12 +28,59 @@ export function useDashboardLogic() {
   const hasAutoOpened = useRef(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
+  const handleSelectChat = useCallback(async (sessionId: string) => {
+    if (!sessionId) return;
+    setCurrentSessionId(sessionId);
+    setIsLoadingMessages(true);
+    try {
+      const versions = await getSessionVersions(sessionId);
+      const allMessages = versions.flatMap((v: any) => [
+        {
+          id: `${v.id}-user`,
+          role: "user",
+          content: v.extractedText || "محتوى المستند",
+          timestamp: v.createdAt,
+          isNew: false,
+        },
+        {
+          id: `${v.id}-assistant`,
+          role: "assistant",
+          content: `النتيجة: ${v.score}\n\nالملخص: ${v.summary}\n\nالتوصيات: ${v.suggestions}`,
+          timestamp: v.createdAt,
+          isNew: false,
+        },
+      ]);
+      setMessages(allMessages);
+    } catch (e) {
+      setMessages([]);
+      toast.error("فشل في تحميل محادثات هذه الجلسة");
+    } finally {
+      setIsLoadingMessages(false);
+    }
+  }, []);
+
   useEffect(() => {
-    const token = localStorage.getItem("accessToken");
-    if (token && chatSessions.length === 0) {
+    const token = getAccessToken();
+    if (token) {
       fetchSessions();
     }
-  }, [fetchSessions, chatSessions.length]);
+  }, [fetchSessions]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const sessionId = params.get("session");
+    const forceOpen = params.get("openModal") === "true";
+
+    if (sessionId) {
+      if (sessionId !== currentSessionId) {
+        handleSelectChat(sessionId);
+        setIsModalOpen(false);
+      }
+    } else if (!hasAutoOpened.current || forceOpen) {
+      setIsModalOpen(true);
+      hasAutoOpened.current = true;
+    }
+  }, [location.search, handleSelectChat, currentSessionId]);
 
   useEffect(() => {
     return () => {
@@ -63,65 +111,18 @@ export function useDashboardLogic() {
 
         toast.success("تم حذف الجلسة بنجاح");
       } catch (err: any) {
-        if (err.response?.status === 400) {
-          toast.error(
-            "لا يمكن حذف هذه الجلسة لأنها تحتوي على نسخ مستندات ومسودة عمل.",
-          );
+        const status = err.response?.status;
+        if (status === 409) {
+          toast.error("لا يمكن حذف الجلسة لأنها تحتوي على نسخ عمل.");
+        } else if (status === 401) {
+          toast.error("انتهت صلاحية الجلسة.");
         } else {
-          toast.error("حدث خطأ أثناء محاولة الحذف.");
+          toast.error("حدث خطأ أثناء الحذف.");
         }
       }
     },
     [currentSessionId, navigate, fetchSessions],
   );
-
-  const handleSelectChat = useCallback(async (sessionId: string) => {
-    setCurrentSessionId(sessionId);
-    setIsLoadingMessages(true);
-    try {
-      const versions = await getSessionVersions(sessionId);
-
-      const allMessages = versions.flatMap((v: any) => [
-        {
-          id: `${v.id}-user`,
-          role: "user",
-          content: v.extractedText || "محتوى المستند المرفوع",
-          timestamp: v.createdAt,
-          isNew: false,
-        },
-        {
-          id: `${v.id}-assistant`,
-          role: "assistant",
-          content: `النتيجة: ${v.score}\n\nالملخص: ${v.summary}\n\nنقاط القوة: ${v.strengths}\n\nنقاط الضعف: ${v.weaknesses}\n\nالتوصيات: ${v.suggestions}`,
-          timestamp: v.createdAt,
-          isNew: false,
-        },
-      ]);
-
-      setMessages(allMessages);
-    } catch (e) {
-      setMessages([]);
-      toast.error("فشل في تحميل محادثات هذه الجلسة");
-    } finally {
-      setIsLoadingMessages(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const sessionId = params.get("session");
-    const forceOpen = params.get("openModal") === "true";
-
-    if ((!sessionId && !hasAutoOpened.current) || forceOpen) {
-      setIsModalOpen(true);
-      hasAutoOpened.current = true;
-    }
-
-    if (sessionId && sessionId !== currentSessionId) {
-      handleSelectChat(sessionId);
-      setIsModalOpen(false);
-    }
-  }, [location.search, handleSelectChat, currentSessionId]);
 
   const newChatMutation = useMutation({
     mutationFn: createChatSession,
@@ -143,15 +144,12 @@ export function useDashboardLogic() {
     },
     onSuccess: (_, variables) => {
       handleSelectChat(variables.sessionId);
-      abortControllerRef.current = null;
     },
     onError: (error: any) => {
-      if (error.name === "CanceledError" || error.message === "canceled") {
-        toast.info("تم إلغاء رفع الملف.");
-      } else {
-        toast.error("حدث خطأ أثناء رفع الملف.");
-      }
-      abortControllerRef.current = null;
+      if (error.name !== "CanceledError")
+        toast.error(
+          "حجم الملف يتجاوز الحد المسموح به. يرجى رفع ملف لا يزيد حجمه عن 5 ميجابايت.",
+        );
     },
   });
 
@@ -159,116 +157,34 @@ export function useDashboardLogic() {
     mutationFn: async (newMessage: string) => {
       handleStopAction();
       abortControllerRef.current = new AbortController();
-
       let payload: any = { message: newMessage };
-
       if (currentSessionId) {
-        try {
-          const versions = await getSessionVersions(currentSessionId);
-
-          if (versions && versions.length > 0) {
-            const latestVersionId = versions[versions.length - 1].id;
-
-            payload = {
-              sessionId: currentSessionId,
-              versionId: latestVersionId,
-              message: newMessage,
-            };
-          }
-        } catch (err: any) {
-          console.error("Failed to fetch versions, sending message only:", err);
-          payload = { message: newMessage };
+        const versions = await getSessionVersions(currentSessionId);
+        if (versions?.length > 0) {
+          payload = {
+            sessionId: currentSessionId,
+            versionId: versions[versions.length - 1].id,
+            message: newMessage,
+          };
         }
       }
-
       return sendMessageToChat(payload, abortControllerRef.current.signal);
     },
-    onMutate: async (newMessage) => {
-      const userMsg = {
-        id: Date.now().toString(),
-        role: "user",
-        content: newMessage,
-        timestamp: new Date().toISOString(),
-        isNew: false,
-      };
-      setMessages((prev) => [...prev, userMsg]);
+    onMutate: (newMessage) => {
+      setMessages((prev) => [...prev, { role: "user", content: newMessage }]);
       setInputValue("");
     },
     onSuccess: (aiResponse) => {
-      const aiMsg = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: aiResponse,
-        timestamp: new Date().toISOString(),
-        isNew: true,
-      };
-      setMessages((prev) => [...prev, aiMsg]);
-      abortControllerRef.current = null;
-    },
-    onError: (error: any) => {
-      if (error.name === "CanceledError" || error.message === "canceled") {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: "cancel-" + Date.now(),
-            role: "assistant",
-            content: "تم إيقاف توليد الاستجابة.",
-            timestamp: new Date().toISOString(),
-            isNew: true,
-          },
-        ]);
-      } else {
-        toast.error("عذراً، حدث خطأ أثناء إرسال الرسالة.");
-      }
-      abortControllerRef.current = null;
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: aiResponse, isNew: true },
+      ]);
     },
   });
 
   const isActionPending = useMemo(
     () => chatMutation.isPending || uploadMutation.isPending,
     [chatMutation.isPending, uploadMutation.isPending],
-  );
-
-  const isGlobalLoading = useMemo(
-    () =>
-      isLoadingSessions ||
-      isLoadingMessages ||
-      newChatMutation.isPending ||
-      isActionPending,
-    [
-      isLoadingSessions,
-      isLoadingMessages,
-      newChatMutation.isPending,
-      isActionPending,
-    ],
-  );
-
-  const handleSendMessage = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      if (isActionPending) {
-        handleStopAction();
-        return;
-      }
-      if (!inputValue.trim()) return;
-      chatMutation.mutate(inputValue);
-    },
-    [isActionPending, inputValue, chatMutation, handleStopAction],
-  );
-
-  const onFileUpload = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const files = e.target.files;
-      if (!files?.length) return;
-      if (!currentSessionId) {
-        toast.error("يرجى إنشاء جلسة بحث أولاً لرفع الملفات.");
-        if (e.target) e.target.value = "";
-        return;
-      }
-      uploadMutation.mutate({ file: files[0], sessionId: currentSessionId });
-      if (e.target) e.target.value = "";
-    },
-    [currentSessionId, uploadMutation],
   );
 
   return {
@@ -280,15 +196,28 @@ export function useDashboardLogic() {
     setSidebarOpen,
     currentSessionId,
     messages,
-    isLoading: isGlobalLoading,
+    isLoading:
+      isLoadingSessions ||
+      isLoadingMessages ||
+      newChatMutation.isPending ||
+      isActionPending,
     isChatPending: isActionPending,
     inputValue,
     setMessages,
     setInputValue,
     handleNewChat: (title: string) => newChatMutation.mutate(title),
-    handleSendMessage,
+    handleSendMessage: (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!inputValue.trim()) return;
+      chatMutation.mutate(inputValue);
+    },
     handleDeleteSession,
-    handleFileUpload: onFileUpload,
+    handleFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      if (file && currentSessionId)
+        uploadMutation.mutate({ file, sessionId: currentSessionId });
+      e.target.value = "";
+    },
     handleSelectChat,
   };
 }

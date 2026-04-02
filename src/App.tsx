@@ -24,11 +24,11 @@ const queryClient = new QueryClient({
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <DashboardProvider>
-        <BrowserRouter>
+      <BrowserRouter>
+        <DashboardProvider>
           <ToastContainer
             position="top-left"
-            autoClose={300}
+            autoClose={500}
             rtl={true}
             theme="light"
           />
@@ -42,8 +42,8 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="*" element={<Landing />} />
           </Routes>
-        </BrowserRouter>
-      </DashboardProvider>
+        </DashboardProvider>
+      </BrowserRouter>
     </QueryClientProvider>
   );
 }

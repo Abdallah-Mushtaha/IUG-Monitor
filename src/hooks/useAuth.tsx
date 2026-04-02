@@ -11,20 +11,22 @@ export function useAuth() {
   const navigate = useNavigate();
   const [user, setUser] = useState<{ name: string; id: string } | null>(null);
   const [loading, setLoading] = useState(true);
-  const isRefreshing = useRef(false);
+  const isInitialCheck = useRef(true);
 
   useEffect(() => {
     const checkAuth = async () => {
+      if (!isInitialCheck.current) return;
+
       let token = getAccessToken();
 
-      if (!token && !isRefreshing.current) {
-        isRefreshing.current = true;
+      if (!token) {
         try {
           const data = await refreshTokenRequest();
           token = data.accessToken;
           setAccessToken(token);
         } catch (error) {
           setLoading(false);
+          isInitialCheck.current = false;
           if (
             !window.location.pathname.includes("/login") &&
             !window.location.pathname.includes("/signup")
@@ -32,8 +34,6 @@ export function useAuth() {
             navigate("/login");
           }
           return;
-        } finally {
-          isRefreshing.current = false;
         }
       }
 
@@ -48,8 +48,8 @@ export function useAuth() {
           navigate("/login");
         }
       }
-
       setLoading(false);
+      isInitialCheck.current = false;
     };
 
     checkAuth();

@@ -38,11 +38,18 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const newRefreshToken = response.headers['x-refresh-token'];
+    if (newRefreshToken) {
+      localStorage.setItem('refreshToken', newRefreshToken);
+    }
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
 
     if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url.includes("/Auth/login")) {
+      
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -58,22 +65,35 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const { data } = await axios.post(
+        const storedRefreshToken = localStorage.getItem('refreshToken');
+        const { data, headers } = await axios.post(
           "https://iug-research-monitor.runasp.net/api/v1/Auth/token/refresh",
-          {},
-          { withCredentials: true, headers: { 'ngrok-skip-browser-warning': 'true' } }
+          storedRefreshToken ? `"${storedRefreshToken}"` : "", 
+          { 
+            withCredentials: true, 
+            headers: { 
+              'Content-Type': 'application/json',
+              'ngrok-skip-browser-warning': 'true' 
+            } 
+          }
         );
 
         const newAccessToken = data.accessToken;
+        const nextRefreshToken = headers['x-refresh-token'];
+        
+        if (nextRefreshToken) {
+          localStorage.setItem('refreshToken', nextRefreshToken);
+        }
+        
         setAccessToken(newAccessToken);
-
         processQueue(null, newAccessToken);
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return api(originalRequest);
       } catch (err) {
         processQueue(err, null);
         setAccessToken(null);
-        if (!window.location.pathname.includes("/login")) {
+        localStorage.removeItem('refreshToken');
+        if (!window.location.pathname.includes("/login") && !window.location.pathname.includes("/signup")) {
           window.location.href = "/login";
         }
         return Promise.reject(err);
@@ -91,7 +111,14 @@ export const signupUser = async (userData: any) => {
 };
 
 export const loginUser = async (credentials: { email: string; password: any }) => {
-  const { data } = await api.post("/Auth/login", credentials);
+  const response = await api.post("/Auth/login", credentials);
+  const data = response.data;
+  
+  const refreshToken = response.headers['x-refresh-token'];
+  if (refreshToken) {
+    localStorage.setItem('refreshToken', refreshToken);
+  }
+
   if (data.accessToken) {
     setAccessToken(data.accessToken);
   }
@@ -104,7 +131,19 @@ export const confirmEmail = async (payload: { email: string; token: string }) =>
 };
 
 export const refreshTokenRequest = async () => {
-  const { data } = await api.post("/Auth/token/refresh", {});
+  const storedRefreshToken = localStorage.getItem('refreshToken');
+  const response = await api.post("/Auth/token/refresh", 
+    storedRefreshToken ? `"${storedRefreshToken}"` : "", 
+    { withCredentials: true }
+  );
+  
+  const data = response.data;
+  const nextRefreshToken = response.headers['x-refresh-token'];
+  
+  if (nextRefreshToken) {
+    localStorage.setItem('refreshToken', nextRefreshToken);
+  }
+
   if (data.accessToken) {
     setAccessToken(data.accessToken);
   }
