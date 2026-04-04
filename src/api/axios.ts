@@ -44,7 +44,7 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url.includes("https://iug-research-monitor.runasp.net/Auth/token/refresh")) {
+    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url.includes("/Auth/token/refresh")) {
       
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -61,7 +61,7 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const response = await api.post("https://iug-research-monitor.runasp.net/Auth/token/refresh", {});
+        const response = await api.post("/Auth/token/refresh", {});
         const newAccessToken = response.data.accessToken;
         
         setAccessToken(newAccessToken);
@@ -88,15 +88,13 @@ api.interceptors.response.use(
 );
 
 export const refreshTokenRequest = async () => {
-  const response = await api.post("https://iug-research-monitor.runasp.net/Auth/token/refresh", {});
+  const response = await api.post("/Auth/token/refresh", {});
   const data = response.data;
   if (data.accessToken) {
     setAccessToken(data.accessToken);
   }
   return data;
 };
-
-// ...The remaining functions (login User, logout User, etc.) remain as they are, ensuring that the handling of localStorage for the Refresh Token is deleted.
 
 export const signupUser = async (userData: any) => {
   const { data } = await api.post("/Auth/register-student", userData);
@@ -107,11 +105,6 @@ export const loginUser = async (credentials: { email: string; password: any }) =
   const response = await api.post("/Auth/login", credentials);
   const data = response.data;
   
-  const refreshToken = response.headers['x-refresh-token'];
-  if (refreshToken) {
-    localStorage.setItem('refreshToken', refreshToken);
-  }
-
   if (data.accessToken) {
     setAccessToken(data.accessToken);
   }
@@ -122,8 +115,6 @@ export const confirmEmail = async (payload: { email: string; token: string }) =>
   const { data } = await api.post("/Auth/confirm-email", payload);
   return data;
 };
-
-
 
 export const logoutUser = async () => {
   try {
