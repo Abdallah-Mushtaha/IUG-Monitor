@@ -1,21 +1,18 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  getAccessToken,
-  refreshTokenRequest,
-  setAccessToken,
-} from "../api/axios";
+import { getAccessToken, refreshTokenRequest } from "../api/axios";
 import { jwtDecode } from "jwt-decode";
 
 export function useAuth() {
   const navigate = useNavigate();
   const [user, setUser] = useState<{ name: string; id: string } | null>(null);
   const [loading, setLoading] = useState(true);
-  const isInitialCheck = useRef(true);
+  const isChecking = useRef(false);
 
   useEffect(() => {
     const checkAuth = async () => {
-      if (!isInitialCheck.current) return;
+      if (isChecking.current) return;
+      isChecking.current = true;
 
       let token = getAccessToken();
 
@@ -23,17 +20,8 @@ export function useAuth() {
         try {
           const data = await refreshTokenRequest();
           token = data.accessToken;
-          setAccessToken(token);
         } catch (error) {
-          setLoading(false);
-          isInitialCheck.current = false;
-          if (
-            !window.location.pathname.includes("/login") &&
-            !window.location.pathname.includes("/signup")
-          ) {
-            navigate("/login");
-          }
-          return;
+          token = null;
         }
       }
 
@@ -45,11 +33,16 @@ export function useAuth() {
             id: (decoded.sub || decoded.id) as string,
           });
         } catch (error) {
+          console.error("Token decode error");
+        }
+      } else {
+        const publicPaths = ["/login", "/signup", "/"];
+        if (!publicPaths.includes(window.location.pathname)) {
           navigate("/login");
         }
       }
+
       setLoading(false);
-      isInitialCheck.current = false;
     };
 
     checkAuth();

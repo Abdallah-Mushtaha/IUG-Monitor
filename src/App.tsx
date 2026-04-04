@@ -9,6 +9,8 @@ import Settings from "./pages/Settings";
 import ForgotPassword from "./pages/ForgotPassword";
 import Analytical from "./pages/Analytical";
 import { ToastContainer } from "react-toastify";
+import { useEffect, useState } from "react";
+import { refreshTokenRequest } from "./api/axios";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -22,6 +24,24 @@ const queryClient = new QueryClient({
 });
 
 function App() {
+  const [isAuthReady, setIsAuthReady] = useState(false);
+
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        await refreshTokenRequest();
+      } catch (e) {
+        console.warn("No active session found");
+      } finally {
+        setIsAuthReady(true);
+      }
+    };
+
+    initAuth();
+  }, []);
+
+  if (!isAuthReady) return null;
+
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>

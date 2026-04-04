@@ -39,11 +39,14 @@ export const useLogin = () => {
         setIsEmailConfirmed(false);
         setShowConfirmModal(true);
       } else if (status === 400) {
-        setErrorMessage("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        setErrorMessage("البريد الإلكتروني أو كلمة المرور غير صحيح");
       } else if (status === 401 && data?.errors) {
         setErrors(data.errors);
+        setErrorMessage("البريد الإلكتروني أو كلمة المرور غير صحيح");
       } else {
-        setErrorMessage("حدث خطأ في الاتصال بالسيرفر، يرجى المحاولة لاحقاً.");
+        setErrorMessage(
+          " حدث خطأ غير متوقع، يرجى المحاولة لاحقاً مع التحقق من صحة بياناتك .",
+        );
       }
     },
   });

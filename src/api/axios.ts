@@ -8,8 +8,10 @@ export const setAccessToken = (token: string | null) => {
 
 export const getAccessToken = () => accessToken;
 
+const BASE_URL = "https://iug-research-monitor.runasp.net/api/v1";
+
 export const api = axios.create({
-  baseURL: "https://iug-research-monitor.runasp.net/api/v1",
+  baseURL: BASE_URL,
   withCredentials: true,
   headers: {
     "Accept": "application/json",
@@ -38,17 +40,11 @@ api.interceptors.request.use((config) => {
 });
 
 api.interceptors.response.use(
-  (response) => {
-    const newRefreshToken = response.headers['x-refresh-token'];
-    if (newRefreshToken) {
-      localStorage.setItem('refreshToken', newRefreshToken);
-    }
-    return response;
-  },
+  (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url.includes("/Auth/login")) {
+    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url.includes("https://iug-research-monitor.runasp.net/Auth/token/refresh")) {
       
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
@@ -65,76 +61,42 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const storedRefreshToken = localStorage.getItem('refreshToken');
-        if (!storedRefreshToken) throw new Error("No refresh token");
-
-        const { data, headers } = await axios.post(
-          "https://iug-research-monitor.runasp.net/api/v1/Auth/token/refresh",
-          `"${storedRefreshToken}"`, 
-          { 
-            withCredentials: true, 
-            headers: { 
-              'Content-Type': 'application/json',
-              'ngrok-skip-browser-warning': 'true' 
-            } 
-          }
-        );
-
-        const newAccessToken = data.accessToken;
-        const nextRefreshToken = headers['x-refresh-token'];
-        
-        if (nextRefreshToken) {
-          localStorage.setItem('refreshToken', nextRefreshToken);
-        }
+        const response = await api.post("https://iug-research-monitor.runasp.net/Auth/token/refresh", {});
+        const newAccessToken = response.data.accessToken;
         
         setAccessToken(newAccessToken);
         processQueue(null, newAccessToken);
+        
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return api(originalRequest);
-      } catch (err) {
-        processQueue(err, null);
+
+      } catch (refreshError) {
+        processQueue(refreshError, null);
         setAccessToken(null);
-        localStorage.removeItem('refreshToken');
-        if (!window.location.pathname.includes("/login") && !window.location.pathname.includes("/signup")) {
+        
+        if (!["/login", "/signup", "/"].includes(window.location.pathname)) {
           window.location.href = "/login";
         }
-        return Promise.reject(err);
+        return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
       }
     }
+
     return Promise.reject(error);
   }
 );
 
 export const refreshTokenRequest = async () => {
-  const storedRefreshToken = localStorage.getItem('refreshToken');
-  if (!storedRefreshToken) throw new Error("No refresh token found");
-
-  const response = await axios.post(
-    "https://iug-research-monitor.runasp.net/api/v1/Auth/token/refresh", 
-    `"${storedRefreshToken}"`, 
-    { 
-      withCredentials: true,
-      headers: {
-        'Content-Type': 'application/json',
-        'ngrok-skip-browser-warning': 'true'
-      }
-    }
-  );
-  
+  const response = await api.post("https://iug-research-monitor.runasp.net/Auth/token/refresh", {});
   const data = response.data;
-  const nextRefreshToken = response.headers['x-refresh-token'];
-  
-  if (nextRefreshToken) {
-    localStorage.setItem('refreshToken', nextRefreshToken);
-  }
-
   if (data.accessToken) {
     setAccessToken(data.accessToken);
   }
   return data;
 };
+
+// ...The remaining functions (login User, logout User, etc.) remain as they are, ensuring that the handling of localStorage for the Refresh Token is deleted.
 
 export const signupUser = async (userData: any) => {
   const { data } = await api.post("/Auth/register-student", userData);
@@ -160,6 +122,7 @@ export const confirmEmail = async (payload: { email: string; token: string }) =>
   const { data } = await api.post("/Auth/confirm-email", payload);
   return data;
 };
+
 
 
 export const logoutUser = async () => {
