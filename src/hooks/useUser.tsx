@@ -45,6 +45,9 @@ export function useUser() {
   const userQuery = useQuery({
     queryKey: ["user"],
     queryFn: fetchUserData,
+    enabled: !["/login", "/signup", "/forgot-password"].includes(
+      window.location.pathname,
+    ),
     staleTime: 1000 * 60 * 5,
     retry: false,
   });

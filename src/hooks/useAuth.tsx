@@ -37,8 +37,14 @@ export function useAuth() {
           console.error("Token decode error");
         }
       } else {
-        const publicPaths = ["/login", "/signup", "/"];
-        if (!publicPaths.includes(window.location.pathname)) {
+        const currentPath = window.location.pathname;
+        const isPublicPath =
+          currentPath === "/" ||
+          currentPath === "/login" ||
+          currentPath === "/signup" ||
+          currentPath.includes("/forgot-password");
+
+        if (!isPublicPath) {
           navigate("/login");
         }
       }

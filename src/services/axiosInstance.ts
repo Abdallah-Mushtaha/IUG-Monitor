@@ -71,17 +71,29 @@ api.interceptors.response.use(
         originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return api(originalRequest);
 
-      } catch (refreshError) {
-        processQueue(refreshError, null);
-        setAccessToken(null);
+    } catch (refreshError) {
+  processQueue(refreshError, null);
+  setAccessToken(null);
 
-        if (!["/login", "/signup", "/", "/forget-password"].includes(window.location.pathname)) {
-          navigate("/login");
-        }
-        return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
-      }
+  const currentPath = window.location.pathname;
+  const isPublicRoute = 
+    currentPath === "/" || 
+    currentPath === "/login" || 
+    currentPath === "/signup" || 
+    currentPath.includes("forgot-password");
+
+  if (!isPublicRoute) {
+    if (navigate) {
+      navigate("/login");
+    } else {
+      window.location.href = "/login";
+    }
+  }
+
+  return Promise.reject(refreshError);
+} finally {
+  isRefreshing = false;
+}
     }
 
     return Promise.reject(error);
