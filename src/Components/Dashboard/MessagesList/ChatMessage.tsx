@@ -89,7 +89,9 @@ export default function ChatMessage({ message }: ChatMessageProps) {
           }`}
           style={{ direction: "ltr" }}
         >
-          <span>{formatMessageTime(message.timestamp)}</span>
+          <span>
+            {formatMessageTime(message.timestamp || new Date().toISOString())}
+          </span>
           {!isUser && (
             <div className="flex items-start gap-2 border-t-2 border-slate-100 py-2 w-25">
               <span className="w-1 h-1 bg-slate-300 rounded-full"></span>

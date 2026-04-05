@@ -2,13 +2,13 @@ import { useState, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { signupUser } from "../api/axios";
+import { signupUser } from "../services/authService";
 import { validateSignupForm } from "../utils/validationUtils";
-import Header from "../Components/sharedComponents/Header";
+import Header from "../Components/shared/Layout/Header";
 import SignupFooter from "../Components/Signup/SignupFooter";
 import SignupForm from "../Components/Signup/SignupForm";
 import { toast } from "react-toastify";
-import AuthSidebar from "../Components/sharedComponents/AuthSidebar";
+import AuthSidebar from "../Components/shared/Layout/AuthSidebar";
 import { motion } from "framer-motion";
 
 interface SignupFormData {

@@ -1,4 +1,4 @@
-import { AnimatedTitle } from "../../sharedComponents/AnimatedTitle";
+import { AnimatedTitle } from "../../shared/Ui/AnimatedTitle";
 
 interface EmptyChatStateProps {
   shouldAnimate: boolean;

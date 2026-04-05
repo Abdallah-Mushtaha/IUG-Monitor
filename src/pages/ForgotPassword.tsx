@@ -4,8 +4,8 @@ import { StepsProgress } from "../Components/ForgotPassword/StepsProgress";
 import { EmailStep } from "../Components/ForgotPassword/EmailStep";
 import { ResetStep } from "../Components/ForgotPassword/ResetStep";
 import { SuccessStep } from "../Components/ForgotPassword/SuccessStep";
-import Header from "../Components/sharedComponents/Header";
-import AuthSidebar from "../Components/sharedComponents/AuthSidebar";
+import Header from "../Components/shared/Layout/Header";
+import AuthSidebar from "../Components/shared/Layout/AuthSidebar";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function ForgotPassword() {

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { changePassword, logoutUser } from "../../api/axios";
+import { changePassword, logoutUser } from "../../services/authService";
 import { toast } from "react-toastify";
 import {
   KeyRound,

@@ -1,5 +1,5 @@
 import { X, MessageSquare } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface SessionModalProps {
   isOpen: boolean;
@@ -15,6 +15,12 @@ export function SessionModal({
   isLoading,
 }: SessionModalProps) {
   const [title, setTitle] = useState("");
+
+  useEffect(() => {
+    if (isOpen) {
+      setTitle("");
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

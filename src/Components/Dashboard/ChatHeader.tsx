@@ -1,4 +1,4 @@
-import { SidebarToggle } from "./SidebarParts/SidebarToggle";
+import { SidebarToggle } from "./Sidebar/Parts/SidebarToggle";
 
 interface ChatHeaderProps {
   userName: string;

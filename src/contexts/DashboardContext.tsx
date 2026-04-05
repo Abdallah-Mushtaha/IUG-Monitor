@@ -1,10 +1,7 @@
-import React, { createContext, useContext, useMemo, useEffect } from "react";
+import React, { createContext, useContext, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  getAllSessions,
-  deleteChatSession,
-  getAccessToken,
-} from "../api/axios";
+import { getAllSessions, deleteChatSession } from "../services/sessionService";
+import { getAccessToken } from "../services/axiosInstance";
 import { useAuth } from "../hooks/useAuth";
 
 interface DashboardContextType {

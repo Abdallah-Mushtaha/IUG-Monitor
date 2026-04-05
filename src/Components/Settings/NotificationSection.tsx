@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { BellRing } from "lucide-react";
-import { getStudentDashboard } from "../../api/axios";
+import { getStudentDashboard } from "../../services/studentService";
 import { toast } from "react-toastify";
 
 export default function NotificationSection({

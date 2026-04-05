@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { Sidebar } from "../Components/Dashboard/Sidebar";
-import { SidebarToggle } from "../Components/Dashboard/SidebarParts/SidebarToggle";
+import { SidebarToggle } from "../Components/Dashboard/Sidebar/Parts/SidebarToggle";
 import FileStats from "../Components/Analytical/FileStats";
 import FilesList from "../Components/Analytical/FilesList";
 import AnalyticalSkeleton from "../Components/Analytical/AnalyticalSkeleton";
-import { getStudentDashboard } from "../api/axios";
+import { getStudentDashboard } from "../services/studentService";
 import { useUser } from "../hooks/useUser";
-import { useDashboardLogic } from "../hooks/useDashboardLogic";
+import { useDashboardLogic } from "../hooks/useDashboardLogic/useDashboardLogic";
 import { useNavigate } from "react-router-dom";
 
 export default function Analytical() {

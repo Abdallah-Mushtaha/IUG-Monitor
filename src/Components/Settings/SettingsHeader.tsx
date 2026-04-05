@@ -1,4 +1,4 @@
-import { SidebarToggle } from "../Dashboard/SidebarParts/SidebarToggle";
+import { SidebarToggle } from "../Dashboard/Sidebar/Parts/SidebarToggle";
 
 export const SettingsHeader = ({
   sidebarOpen,

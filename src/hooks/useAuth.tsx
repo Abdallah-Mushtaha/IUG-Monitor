@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { getAccessToken, refreshTokenRequest } from "../api/axios";
+import { getAccessToken } from "../services/axiosInstance";
+import { refreshTokenRequest } from "../services/authService";
 import { jwtDecode } from "jwt-decode";
 
 export function useAuth() {

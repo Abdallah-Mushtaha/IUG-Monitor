@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowBigLeftDashIcon, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
-import { AnimatedTitle } from "../sharedComponents/AnimatedTitle";
+import { AnimatedTitle } from "../shared/Ui/AnimatedTitle";
 
 export const Hero = () => {
   const paragraphText =

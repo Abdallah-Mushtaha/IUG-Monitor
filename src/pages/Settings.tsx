@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useUser } from "../hooks/useUser";
-import { logoutUser } from "../api/axios";
+import { logoutUser } from "../services/authService";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import SettingsLayout from "../Components/Settings/SettingsLayout";

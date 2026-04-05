@@ -10,7 +10,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import Analytical from "./pages/Analytical";
 import { ToastContainer } from "react-toastify";
 import { useEffect, useState } from "react";
-import { refreshTokenRequest } from "./api/axios";
+import { refreshTokenRequest } from "./services/authService";
 
 const queryClient = new QueryClient({
   defaultOptions: {

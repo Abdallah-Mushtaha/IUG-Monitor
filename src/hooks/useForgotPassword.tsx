@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { z } from "zod";
-import { forgotPassword, resetPassword } from "../api/axios";
+import { forgotPassword, resetPassword } from "../services/authService";
 
 type Step = "email" | "reset" | "success";
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Sidebar } from "../Dashboard/Sidebar";
+import { Sidebar } from "../Dashboard/Sidebar/index";
 import { SettingsHeader } from "./SettingsHeader";
-import { useDashboardLogic } from "../../hooks/useDashboardLogic";
+import { useDashboardLogic } from "../../hooks/useDashboardLogic/useDashboardLogic";
 import { useNavigate } from "react-router-dom";
 
 export default function SettingsLayout({ children }: any) {

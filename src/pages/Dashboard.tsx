@@ -1,8 +1,8 @@
-import { Sidebar } from "../Components/Dashboard/Sidebar";
+import { Sidebar } from "../Components/Dashboard/Sidebar/index";
 import ChatHeader from "../Components/Dashboard/ChatHeader";
 import MessagesList from "../Components/Dashboard/MessagesList";
 import MessageInput from "../Components/Dashboard/MessageInput";
-import { useDashboardLogic } from "../hooks/useDashboardLogic";
+import { useDashboardLogic } from "../hooks/useDashboardLogic/useDashboardLogic";
 import { SessionModal } from "../Components/Dashboard/SessionModal";
 
 function DashboardContent() {

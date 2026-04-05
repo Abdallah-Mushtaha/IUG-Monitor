@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { AlertCircle } from "lucide-react";
 import { toast } from "react-toastify";
-import Header from "../Components/sharedComponents/Header";
+import Header from "../Components/shared/Layout/Header";
 import LoginFooter from "../Components/Login/LoginFooter";
 import LoginForm from "../Components/Login/LoginForm";
 import { useLogin } from "../hooks/useLogin";
-import AuthSidebar from "../Components/sharedComponents/AuthSidebar";
+import AuthSidebar from "../Components/shared/Layout/AuthSidebar";
 import { motion } from "framer-motion";
 import ConfirmEmailModal from "../Components/Login/EmailConfirmModal";
 

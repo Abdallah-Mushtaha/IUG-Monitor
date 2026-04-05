@@ -41,13 +41,13 @@ const FormInput: React.FC<FormInputProps> = ({
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
-          className={`w-full py-3 px-10 bg-white border rounded-lg outline-none transition-all text-sm
-            ${
-              error
-                ? "border-red-500 focus:ring-1 focus:ring-red-500"
-                : "border-gray-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
-            }
-            placeholder:text-gray-400 text-gray-900`}
+          className={`w-full py-3 ps-12 pe-12 bg-white border rounded-lg outline-none transition-all text-sm
+    ${error ? "border-red-500 focus:ring-red-500" : "border-gray-200 focus:border-blue-600 focus:ring-blue-600"}
+    placeholder:text-gray-400 text-gray-900
+    [&::-ms-reveal]:hidden 
+    [&::-ms-clear]:hidden
+    [&::-webkit-password-toggle-button]:hidden
+    [&::-webkit-credentials-auto-fill-button]:hidden`}
         />
 
         {iconRight && (

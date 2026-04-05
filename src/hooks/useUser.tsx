@@ -3,9 +3,11 @@ import {
   updateStudentProfile,
   getAllStudents,
   getStudentById,
-  refreshTokenRequest,
-  getAccessToken,
-} from "../api/axios";
+} from "../services/studentService";
+
+import { refreshTokenRequest } from "../services/authService";
+
+import { getAccessToken } from "../services/axiosInstance";
 import { jwtDecode } from "jwt-decode";
 
 export function useUser() {

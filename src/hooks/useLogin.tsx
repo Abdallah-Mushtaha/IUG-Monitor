@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { loginUser, confirmEmail } from "../api/axios";
+import { loginUser, confirmEmail } from "../services/authService";
 
 export const useLogin = () => {
   const navigate = useNavigate();
