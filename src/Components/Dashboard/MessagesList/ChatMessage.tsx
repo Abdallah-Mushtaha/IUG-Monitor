@@ -13,7 +13,9 @@ export default function ChatMessage({ message }: ChatMessageProps) {
   const isFileResponse =
     !isUser &&
     (message.content.includes("Summary:") ||
-      message.content.includes("Score:"));
+      message.content.includes("Score:") ||
+      message.content.includes("Extracted Text:") ||
+      message.content.includes("File Content:"));
 
   const renderContentWithTailwind = (text: string) => {
     const knownHeaders = [
@@ -31,6 +33,7 @@ export default function ChatMessage({ message }: ChatMessageProps) {
       "Original:",
       "Improved:",
       "Reason:",
+      "Extracted Text:",
       "خطوات تحليل الكود:",
       "خطوات تحسين الضعف:",
       "أدوات وتقنيات:",
@@ -38,7 +41,6 @@ export default function ChatMessage({ message }: ChatMessageProps) {
     ];
 
     const combinedRegex = /(\*\*.*?\*\*|^.*?:$|.*?:(?=\s))/gm;
-
     const parts = text.split(combinedRegex);
 
     return parts.map((part, index) => {
@@ -63,7 +65,7 @@ export default function ChatMessage({ message }: ChatMessageProps) {
         return (
           <span
             key={index}
-            className={`block mt-5 mb-2 font-bold text-sm uppercase tracking-wide px-3 py-1 rounded-md w-fit border-l-4 shadow-sm ${headerStyles}`}
+            className={`block mt-5 mb-2 font-bold text-sm uppercase tracking-wide px-3 py-1 rounded-md w-fit border-l-4 shadow-sm ${headerStyles} ${isFileResponse ? "ml-0 mr-auto" : ""}`}
           >
             {part.replace(/\*\*/g, "").trim()}
           </span>
@@ -103,35 +105,41 @@ export default function ChatMessage({ message }: ChatMessageProps) {
           isUser
             ? "bg-blue-600 text-white rounded-tl-[1.5rem] rounded-br-[1.5rem] ml-auto shadow-md"
             : isFileResponse
-              ? "text-gray-800 mr-auto border border-gray-200 bg-white rounded-tr-[2rem] rounded-bl-[2rem] shadow-sm"
-              : "text-gray-800 mr-auto  rounded-tr-[1.5rem] rounded-bl-[1.5rem] "
+              ? "text-gray-800 mr-auto border border-gray-200 bg-white rounded-tr-[2rem] rounded-bl-[2rem] shadow-sm text-left"
+              : "text-gray-800 mr-auto rounded-tr-[1.5rem] rounded-bl-[1.5rem]"
         }`}
         style={{
-          direction: "ltr",
-          textAlign: "start",
-          unicodeBidi: "plaintext",
+          direction: isFileResponse ? "ltr" : "ltr",
+          textAlign: isFileResponse ? "left" : "start",
+          unicodeBidi: isFileResponse ? "normal" : "plaintext",
           scrollbarWidth: "none",
           msOverflowStyle: "none",
         }}
       >
         <style
           dangerouslySetInnerHTML={{
-            __html: `
-          div::-webkit-scrollbar { display: none; }
-        `,
+            __html: `div::-webkit-scrollbar { display: none; }`,
           }}
         />
         <div
           className={`text-[14px] sm:text-[15px] leading-[1.8] break-words font-normal ${
-            isUser ? "text-white" : "text-slate-700"
+            isUser
+              ? "text-white text-right"
+              : isFileResponse
+                ? "text-slate-700 text-left"
+                : "text-slate-700"
           }`}
+          style={{
+            direction: isFileResponse ? "ltr" : "inherit",
+            textAlign: isFileResponse ? "left" : "inherit",
+          }}
         >
           {isUser ? (
             <span className="whitespace-pre-wrap block text-white">
               {message.content}
             </span>
           ) : (
-            <div className="block">
+            <div className={`block ${isFileResponse ? "text-left" : ""}`}>
               {message.isNew ? (
                 <TypewriterText
                   text={message.content}

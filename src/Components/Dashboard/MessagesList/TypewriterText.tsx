@@ -11,6 +11,8 @@ export const TypewriterText = ({
 }) => {
   const [displayedText, setDisplayedText] = useState(isNew ? "" : text);
 
+  const isFileReport = text.includes("Summary:") || text.includes("Score:");
+
   useEffect(() => {
     if (!isNew) {
       setDisplayedText(text);
@@ -54,8 +56,12 @@ export const TypewriterText = ({
         return (
           <span
             key={index}
-            className="block mt-5 mb-2 text-blue-700 font-bold text-[16px] border-r-4 border-blue-500 pr-3 pl-3 py-1 bg-blue-50/50 rounded-l-md w-fit ml-auto"
-            style={{ direction: "rtl" }}
+            className={`block mt-5 mb-2 text-blue-700 font-bold text-[16px] py-1 bg-blue-50/50 rounded-md w-fit shadow-sm px-3 ${
+              isFileReport
+                ? "border-l-4 border-blue-500 mr-auto ml-0 text-left"
+                : "border-r-4 border-blue-500 ml-auto mr-0 text-right"
+            }`}
+            style={{ direction: isFileReport ? "ltr" : "rtl" }}
           >
             {part.replace(/\*\*/g, "")}
           </span>
@@ -73,10 +79,10 @@ export const TypewriterText = ({
   return (
     <div
       className="w-full transition-all"
-      dir="rtl"
       style={{
-        textAlign: "right",
-        unicodeBidi: "plaintext",
+        direction: isFileReport ? "ltr" : "rtl",
+        textAlign: isFileReport ? "left" : "right",
+        unicodeBidi: isFileReport ? "normal" : "plaintext",
         whiteSpace: "pre-wrap",
       }}
     >
