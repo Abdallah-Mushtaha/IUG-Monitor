@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { createChatSession, getSessionVersions, sendMessageToChat, deleteChatSession } from "../../services/sessionService";
 import { uploadDocument } from "../../services/documentService";
@@ -13,7 +12,45 @@ export function useDashboardMutations(props: any) {
     fetchSessions, navigate
   } = props;
 
-const handleSelectChat = useCallback(async (sessionId: string) => {
+  const formatAiResponse = (data: any) => {
+    if (!data || typeof data !== 'object') return data;
+    const target = data.review ? data.review : data;
+    const parts = [];
+
+    if (target.score) parts.push(`Score: ${target.score}%`);
+    if (target.summary) parts.push(`Summary:\n${target.summary}`);
+
+    if (Array.isArray(target.strengths) && target.strengths.length > 0) {
+      parts.push(`Strengths:\n${target.strengths.map((s: string) => `• ${s}`).join('\n')}`);
+    }
+
+    if (Array.isArray(target.weaknesses) && target.weaknesses.length > 0) {
+      parts.push(`Weaknesses:\n${target.weaknesses.map((w: string) => `• ${w}`).join('\n')}`);
+    }
+
+    if (Array.isArray(target.suggestions) && target.suggestions.length > 0) {
+      parts.push(`Suggestions:\n${target.suggestions.map((s: string) => `• ${s}`).join('\n')}`);
+    }
+
+    if (Array.isArray(target.sections) && target.sections.length > 0) {
+      parts.push(`Sections:`);
+      target.sections.forEach((sec: any) => {
+        parts.push(`Title: ${sec.title}\nKey Takeaways: ${sec.keyTakeaways}\nImpact: ${sec.impact}\nCategory: ${sec.category}`);
+        if (Array.isArray(sec.changes)) {
+          sec.changes.forEach((chg: any) => {
+            parts.push(`Type: ${chg.type}`);
+            if (chg.original) parts.push(`Original: ${chg.original}`);
+            if (chg.improved) parts.push(`Improved: ${chg.improved}`);
+            if (chg.reason) parts.push(`Reason: ${chg.reason}`);
+          });
+        }
+      });
+    }
+
+    return parts.length > 0 ? parts.join('\n\n') : (data.extractedText || "");
+  };
+
+  const handleSelectChat = useCallback(async (sessionId: string) => {
     if (!sessionId) return;
     setCurrentSessionId(sessionId);
     props.setIsLoadingMessages(true);
@@ -23,22 +60,22 @@ const handleSelectChat = useCallback(async (sessionId: string) => {
         {
           id: `${v.id}-user`,
           role: "user",
-          content: v.extractedText || "محتوى المستند",
+          content: v.extractedText || "Document Content",
           timestamp: v.createdAt || new Date().toISOString(),
           isNew: false,
         },
         {
           id: `${v.id}-assistant`,
           role: "assistant",
-          content: `النتيجة: ${v.score}\n\nالملخص: ${v.summary}\n\nنقاط القوة: ${v.strengths}\n\nنقاط الضعف: ${v.weaknesses}\n\nالتوصيات: ${v.suggestions}`,
-          timestamp: v.createdAt || new Date().toISOString(), 
+          content: formatAiResponse(v),
+          timestamp: v.createdAt || new Date().toISOString(),
           isNew: false,
         },
       ]);
       setMessages(allMessages);
     } catch (e) {
       setMessages([]);
-      toast.error("فشل في تحميل محادثات هذه الجلسة");
+      toast.error("Failed to load messages");
     } finally {
       props.setIsLoadingMessages(false);
     }
@@ -61,16 +98,9 @@ const handleSelectChat = useCallback(async (sessionId: string) => {
           setMessages([]);
           navigate("/dashboard");
         }
-        toast.success("تم حذف الجلسة بنجاح");
+        toast.success("Deleted successfully");
       } catch (err: any) {
-        const status = err.response?.status;
-        if (status === 409) {
-          toast.error("لا يمكن حذف الجلسة لأنها تحتوي على نسخ عمل.");
-        } else if (status === 401) {
-          toast.error("انتهت صلاحية الجلسة.");
-        } else {
-          toast.error("حدث خطأ أثناء الحذف.");
-        }
+        toast.error("Error during deletion");
       }
     },
     [currentSessionId, navigate, fetchSessions, setCurrentSessionId, setMessages],
@@ -94,12 +124,22 @@ const handleSelectChat = useCallback(async (sessionId: string) => {
       abortControllerRef.current = new AbortController();
       return uploadDocument(file, sessionId, abortControllerRef.current.signal);
     },
-    onSuccess: (_, variables) => {
-      handleSelectChat(variables.sessionId);
+    onSuccess: (aiResponse) => {
+      setMessages((prev: any) => [
+        ...prev,
+        { 
+            id: Date.now().toString(),
+            role: "assistant", 
+            content: formatAiResponse(aiResponse), 
+            isNew: true,
+            timestamp: new Date().toISOString()
+        },
+      ]);
+      fetchSessions();
     },
     onError: (error: any) => {
       if (error.name !== "CanceledError")
-        toast.error("حجم الملف يتجاوز الحد المسموح به. يرجى رفع ملف لا يزيد حجمه عن 5 ميجابايت.");
+        toast.error("Upload failed");
     },
   });
 
@@ -121,13 +161,13 @@ const handleSelectChat = useCallback(async (sessionId: string) => {
       return sendMessageToChat(payload, abortControllerRef.current.signal);
     },
     onMutate: (newMessage) => {
-      setMessages((prev: any) => [...prev, { role: "user", content: newMessage }]);
+      setMessages((prev: any) => [...prev, { role: "user", content: newMessage, timestamp: new Date().toISOString() }]);
       setInputValue("");
     },
     onSuccess: (aiResponse) => {
       setMessages((prev: any) => [
         ...prev,
-        { role: "assistant", content: aiResponse, isNew: true },
+        { role: "assistant", content: formatAiResponse(aiResponse), isNew: true, timestamp: new Date().toISOString() },
       ]);
     },
   });

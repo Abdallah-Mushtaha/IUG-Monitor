@@ -14,6 +14,7 @@ export default function SettingsLayout({ children }: any) {
     isLoading,
   } = useDashboardLogic();
   const navigate = useNavigate();
+
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden" dir="rtl">
       <Sidebar
@@ -32,7 +33,22 @@ export default function SettingsLayout({ children }: any) {
           onToggle={() => setSidebarOpen((prev) => !prev)}
         />
 
-        <div className="flex-1 overflow-y-auto p-4 md:p-8">
+        <div
+          className="flex-1 overflow-y-auto p-4 md:p-8"
+          style={{
+            scrollbarWidth: "none",
+            msOverflowStyle: "none",
+          }}
+        >
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `
+            div::-webkit-scrollbar {
+              display: none;
+            }
+          `,
+            }}
+          />
           <div className="max-w-4xl mx-auto">{children}</div>
         </div>
       </div>

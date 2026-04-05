@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { formatMessageTime, type Message } from "../../../utils/messageUtils";
 import { TypewriterText } from "./TypewriterText";
+import React from "react";
 
 interface ChatMessageProps {
   message: Message & { isNew?: boolean };
@@ -9,35 +10,85 @@ interface ChatMessageProps {
 export default function ChatMessage({ message }: ChatMessageProps) {
   const isUser = message.role === "user";
 
-  const formatTextContent = (text: string) => {
-    const headers = [
+  const isFileResponse =
+    !isUser &&
+    (message.content.includes("Summary:") ||
+      message.content.includes("Score:"));
+
+  const renderContentWithTailwind = (text: string) => {
+    const knownHeaders = [
       "Summary:",
       "Strengths:",
       "Weaknesses:",
       "Suggestions:",
       "Score:",
-      "Features:",
-      "Evaluation Method:",
-      "AI Agent:",
-      "Source:",
-      "Related works:",
-      "النتيجة:",
-      "الملخص:",
-      "نقاط القوة:",
-      "نقاط الضعف:",
-      "التوصيات:",
+      "Sections:",
+      "Title:",
+      "Key Takeaways:",
+      "Impact:",
+      "Category:",
+      "Type:",
+      "Original:",
+      "Improved:",
+      "Reason:",
+      "خطوات تحليل الكود:",
+      "خطوات تحسين الضعف:",
+      "أدوات وتقنيات:",
+      "النتائج المتوقعة:",
     ];
 
-    let formatted = text;
-    headers.forEach((header) => {
-      const regex = new RegExp(`(${header})`, "gi");
-      formatted = formatted.replace(regex, "\n\n$1\n");
+    const combinedRegex = /(\*\*.*?\*\*|^.*?:$|.*?:(?=\s))/gm;
+
+    const parts = text.split(combinedRegex);
+
+    return parts.map((part, index) => {
+      if (!part) return null;
+
+      if (
+        part.trim().endsWith(":") ||
+        knownHeaders.some((h) => part.trim().includes(h))
+      ) {
+        let headerStyles = "text-blue-700 bg-blue-50 border-blue-500";
+
+        if (part.toLowerCase().includes("impact:")) {
+          const nextText = text.toLowerCase();
+          if (nextText.includes("high"))
+            headerStyles = "text-red-700 bg-red-50 border-red-500";
+          else if (nextText.includes("medium"))
+            headerStyles = "text-orange-700 bg-orange-50 border-orange-500";
+          else if (nextText.includes("low"))
+            headerStyles = "text-green-700 bg-green-50 border-green-500";
+        }
+
+        return (
+          <span
+            key={index}
+            className={`block mt-5 mb-2 font-bold text-sm uppercase tracking-wide px-3 py-1 rounded-md w-fit border-l-4 shadow-sm ${headerStyles}`}
+          >
+            {part.replace(/\*\*/g, "").trim()}
+          </span>
+        );
+      }
+
+      if (part.startsWith("**") && part.endsWith("**")) {
+        const cleanText = part.replace(/\*\*/g, "");
+        return (
+          <span
+            key={index}
+            className="inline-block mx-1 px-2 py-0.5 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-md font-mono text-[13px] font-bold shadow-sm"
+          >
+            {cleanText}
+          </span>
+        );
+      }
+
+      return (
+        <span key={index} className="whitespace-pre-wrap leading-relaxed">
+          {part}
+        </span>
+      );
     });
-
-    return formatted.trim().replace(/\n{3,}/g, "\n\n");
   };
-
-  const displayContent = formatTextContent(message.content);
 
   return (
     <motion.div
@@ -48,54 +99,66 @@ export default function ChatMessage({ message }: ChatMessageProps) {
       style={{ direction: "ltr" }}
     >
       <div
-        className={`relative max-w-[85%] sm:max-w-[75%] px-6 py-2 transition-all ${
+        className={`relative max-w-[88%] sm:max-w-[80%] px-6 py-4 transition-all overflow-y-auto ${
           isUser
-            ? "bg-blue-600 text-white rounded-tl-[1.5rem] rounded-br-[1.5rem] ml-auto shadow-sm"
-            : "text-gray-700 mr-auto "
+            ? "bg-blue-600 text-white rounded-tl-[1.5rem] rounded-br-[1.5rem] ml-auto shadow-md"
+            : isFileResponse
+              ? "text-gray-800 mr-auto border border-gray-200 bg-white rounded-tr-[2rem] rounded-bl-[2rem] shadow-sm"
+              : "text-gray-800 mr-auto  rounded-tr-[1.5rem] rounded-bl-[1.5rem] "
         }`}
         style={{
           direction: "ltr",
           textAlign: "start",
           unicodeBidi: "plaintext",
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
         }}
       >
-        <div className="text-sm sm:text-[15px] leading-[1.7] break-words font-normal tracking-wide">
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
+          div::-webkit-scrollbar { display: none; }
+        `,
+          }}
+        />
+        <div
+          className={`text-[14px] sm:text-[15px] leading-[1.8] break-words font-normal ${
+            isUser ? "text-white" : "text-slate-700"
+          }`}
+        >
           {isUser ? (
-            <span
-              className="whitespace-pre-wrap block"
-              style={{ unicodeBidi: "plaintext" }}
-            >
-              {displayContent}
+            <span className="whitespace-pre-wrap block text-white">
+              {message.content}
             </span>
           ) : (
-            <div
-              className="whitespace-pre-wrap"
-              style={{ unicodeBidi: "plaintext" }}
-            >
-              <TypewriterText
-                text={displayContent}
-                isNew={message.isNew}
-                speed={12}
-              />
+            <div className="block">
+              {message.isNew ? (
+                <TypewriterText
+                  text={message.content}
+                  isNew={message.isNew}
+                  speed={10}
+                />
+              ) : (
+                renderContentWithTailwind(message.content)
+              )}
             </div>
           )}
         </div>
 
         <div
-          className={`text-[10px] mt-4 flex items-center gap-2 font-bold tracking-tight ${
+          className={`text-[10px] mt-4 flex items-center gap-3 font-bold ${
             isUser
-              ? "justify-start text-blue-100"
+              ? "justify-end text-blue-100"
               : "justify-start text-slate-400"
           }`}
-          style={{ direction: "ltr" }}
         >
-          <span>
-            {formatMessageTime(message.timestamp || new Date().toISOString())}
+          <span className="opacity-80">
+            {formatMessageTime(message.timestamp)}
           </span>
           {!isUser && (
-            <div className="flex items-start gap-2 border-t-2 border-slate-100 py-2 w-25">
-              <span className="w-1 h-1 bg-slate-300 rounded-full"></span>
-              <span className="text-[9px] bg-white border border-slate-200 px-2 py-0.5 rounded shadow-sm text-slate-500 uppercase">
+            <div className="flex items-center gap-2 border-l border-slate-200 pl-3">
+              <span className="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
+              <span className="text-[9px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full uppercase tracking-tighter border border-blue-100">
                 Academic AI
               </span>
             </div>
