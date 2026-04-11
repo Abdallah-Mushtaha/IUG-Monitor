@@ -48,7 +48,7 @@ function App() {
         <DashboardProvider>
           <ToastContainer
             position="top-left"
-            autoClose={500}
+            autoClose={5000}
             rtl={true}
             theme="light"
           />

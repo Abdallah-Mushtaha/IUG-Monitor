@@ -59,19 +59,31 @@ export function useDashboardLogic() {
       mutations.chatMutation.mutate(states.inputValue);
     },
     handleDeleteSession: mutations.handleDeleteSession,
-    handleFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
+
+    handleFileUpload: (e: React.ChangeEvent<HTMLInputElement> | File) => {
+      let file: File | undefined;
+
+      if (e instanceof File) {
+        file = e;
+      } else if (e && e.target && e.target.files) {
+        file = e.target.files[0];
+      }
+
+      if (!file) return;
+
       if (!states.currentSessionId) {
         toast.error("يجب عليك إنشاء جلسة أولاً");
-        e.target.value = "";
         return;
       }
-      if (file && states.currentSessionId)
-        mutations.uploadMutation.mutate({
-          file,
-          sessionId: states.currentSessionId,
-        });
-      e.target.value = "";
+
+      mutations.uploadMutation.mutate({
+        file: file,
+        sessionId: states.currentSessionId,
+      });
+
+      if (!(e instanceof File) && e.target) {
+        e.target.value = "";
+      }
     },
     handleSelectChat: mutations.handleSelectChat,
   };

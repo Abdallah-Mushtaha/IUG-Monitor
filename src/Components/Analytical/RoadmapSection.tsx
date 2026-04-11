@@ -30,12 +30,14 @@ export const RoadmapSection = ({ userName }: RoadmapSectionProps) => {
           </span>
           <div>
             <h4 className="text-sm font-bold text-gray-800 mb-1">
-              الرفع الذكي
+              التجهيز الفني للملف
             </h4>
             <p className="text-gray-500 text-[13px] leading-relaxed">
-              ارفع ملفات{" "}
-              <span className="text-blue-600 font-medium">PDF أو Word</span>.
-              يُفضل رفع كل فصل بشكل مستقل لضمان تحليل أدق وأشمل.
+              تأكد من صياغة البحث بملف{" "}
+              <span className="text-blue-600 font-medium">Word أو PDF</span> نصي
+              (يمكنك سحب الملف وإفلاته مباشرة). لضمان أفضل نتائج، اجعل حجم الملف
+              أقل من <span className="font-bold">5MB (أي حوالي 10 صفحات)</span>،
+              ويفضل رفع كل فصل (مثل المقدمة أو المنهجية) في ملف مستقل.
             </p>
           </div>
         </div>
@@ -46,12 +48,15 @@ export const RoadmapSection = ({ userName }: RoadmapSectionProps) => {
           </span>
           <div>
             <h4 className="text-sm font-bold text-gray-800 mb-1">
-              التنظيم والتسمية
+              الرفع الذكي والتنظيم
             </h4>
             <p className="text-gray-500 text-[13px] leading-relaxed">
-              اممنح الجلسة{" "}
-              <span className="text-gray-900 font-medium">اسماً واضحاً</span>{" "}
-              عند العودة لها لتسهيل العثور على المسودات المحددة.
+              قم برفع الملف واختر{" "}
+              <span className="text-gray-900 font-medium">
+                اسماً واضحاً للجلسة
+              </span>{" "}
+              (مثلاً: مراجعة فصل المنهجية - النسخة الأولى). هذا يساعدك على
+              العودة لمسوداتك وتنظيم مراجعاتك لاحقاً بسهولة.
             </p>
           </div>
         </div>
@@ -62,12 +67,53 @@ export const RoadmapSection = ({ userName }: RoadmapSectionProps) => {
           </span>
           <div>
             <h4 className="text-sm font-bold text-gray-800 mb-1">
-              دورة التحسين
+              توجيه التحليل (الدردشة)
             </h4>
             <p className="text-gray-500 text-[13px] leading-relaxed">
-              استلم النصائح، طبق التعديلات، ثم{" "}
-              <span className="text-blue-600 font-medium">أعد الرفع</span> في
-              نفس الجلسة لمراقبة تطور جودة عملك.
+              لا تنتظر التحليل العام فقط؛ اطلب من المساعد تحديد نقاط معينة، مثل:{" "}
+              <span className="text-blue-600 italic">
+                "هل هناك فجوة في الدراسات السابقة؟"
+              </span>{" "}
+              أو{" "}
+              <span className="text-blue-600 italic">
+                "راجع سلامة الاقتباسات العلمية في هذا النص"
+              </span>
+              .
+            </p>
+          </div>
+        </div>
+
+        <div className="relative flex gap-4 items-start group">
+          <span className="relative z-10 flex-shrink-0 w-6 h-6 bg-white border-2 border-blue-600 text-blue-600 rounded-full flex items-center justify-center text-[10px] font-bold ring-4 ring-white">
+            4
+          </span>
+          <div>
+            <h4 className="text-sm font-bold text-gray-800 mb-1">
+              تطبيق التوصيات الإجرائية
+            </h4>
+            <p className="text-gray-500 text-[13px] leading-relaxed">
+              راجع التقارير الصادرة وطبق التعديلات المقترحة على مسودتك. تذكر أن
+              النظام يحاكي{" "}
+              <span className="text-gray-900 font-medium">
+                مراجعة الأقران (Peer Review)
+              </span>
+              ، مما يرفع من جودة عملك قبل النشر الفعلي.
+            </p>
+          </div>
+        </div>
+
+        <div className="relative flex gap-4 items-start group">
+          <span className="relative z-10 flex-shrink-0 w-6 h-6 bg-white border-2 border-blue-600 text-blue-600 rounded-full flex items-center justify-center text-[10px] font-bold ring-4 ring-white">
+            5
+          </span>
+          <div>
+            <h4 className="text-sm font-bold text-gray-800 mb-1">
+              المطابقة النهائية للمراجع
+            </h4>
+            <p className="text-gray-500 text-[13px] leading-relaxed">
+              بعد التحسين، تأكد يدوياً من دقة الروابط العلمية والمصادر. نحن نضمن{" "}
+              <span className="text-green-600 font-medium">خصوصية بياناتك</span>{" "}
+              التامة طوال هذه الرحلة لضمان أمان فكرتك البحثية.
             </p>
           </div>
         </div>

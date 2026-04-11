@@ -1,5 +1,6 @@
-import { Send, Upload, Square } from "lucide-react";
-import { useRef, useEffect } from "react";
+import { Send, Upload, Square, FileUp } from "lucide-react";
+import { useRef, useEffect, useCallback } from "react";
+import { useDropzone } from "react-dropzone";
 
 interface MessageInputProps {
   inputValue: string;
@@ -26,6 +27,27 @@ export default function MessageInput({
     }
   }, [inputValue]);
 
+  const onDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      if (acceptedFiles.length > 0 && !isLoading) {
+        onFileUpload(acceptedFiles[0]);
+      }
+    },
+    [onFileUpload, isLoading],
+  );
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    noClick: true,
+    accept: {
+      "application/pdf": [".pdf"],
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+        [".docx"],
+      "application/msword": [".doc"],
+    },
+    disabled: isLoading,
+  });
+
   const handleFileClick = () => {
     fileInputRef.current?.click();
   };
@@ -41,9 +63,23 @@ export default function MessageInput({
     <div className="w-full bg-white p-4 sm:p-6 lg:p-8">
       <div className="max-w-4xl mx-auto">
         <form
+          {...getRootProps()}
           onSubmit={onSendMessage}
-          className="relative flex flex-col bg-gray-50 rounded-2xl p-2 transition-all duration-300 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100 shadow-sm"
+          className={`relative flex flex-col rounded-2xl p-2 transition-all duration-300 shadow-sm border-2 ${
+            isDragActive
+              ? "bg-blue-50 border-blue-400 ring-4 ring-blue-100 scale-[1.01]"
+              : "bg-gray-50 border-transparent focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-100"
+          }`}
         >
+          {isDragActive && (
+            <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-blue-600/10 backdrop-blur-[2px] rounded-2xl pointer-events-none border-2 border-dashed border-blue-500">
+              <FileUp className="w-10 h-10 text-blue-600 mb-2 animate-bounce" />
+              <p className="text-blue-700 font-bold text-lg">
+                أفلت الملف هنا للتحليل الفوري
+              </p>
+            </div>
+          )}
+          <input {...getInputProps()} />
           <textarea
             ref={textareaRef}
             rows={1}
@@ -56,7 +92,6 @@ export default function MessageInput({
             dir="rtl"
             className="w-full bg-transparent border-none py-3 px-4 text-gray-700 placeholder-gray-400 text-sm sm:text-base resize-none overflow-y-auto min-h-[48px] focus:outline-none focus:ring-0 focus:border-none focus-visible:outline-none "
           />
-
           <div className="flex items-center justify-between mt-1 px-2 pb-1">
             <div className="flex items-center">
               <input
@@ -94,13 +129,14 @@ export default function MessageInput({
             </button>
           </div>
         </form>
+
         <div className="flex items-center gap-2 mt-3 px-4 justify-center">
           <p className="text-[10px] sm:text-xs text-gray-400 font-light">
             استخدم{" "}
             <kbd className="font-sans px-1 bg-gray-100 rounded">
               Shift + Enter
             </kbd>{" "}
-            لسطر جديد
+            لسطر جديد، أو اسحب ملفك وأفلته هنا
           </p>
         </div>
       </div>

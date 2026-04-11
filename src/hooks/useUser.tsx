@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   updateStudentProfile,
-  getAllStudents,
   getStudentById,
 } from "../services/studentService";
 
@@ -27,17 +26,18 @@ export function useUser() {
 
     try {
       const decoded: any = jwtDecode(token!);
-      const userEmail = decoded.email || decoded.unique_name || decoded.name;
-      const allStudents = await getAllStudents();
-      const currentUser = allStudents.find((s: any) => s.email === userEmail);
+      const userId = decoded.sub || decoded.id;
 
-      if (currentUser) {
-        const fullProfile = await getStudentById(currentUser.id);
+      if (userId) {
+        const fullProfile = await getStudentById(userId);
+        // console.log("User Data Response:", fullProfile);
         localStorage.setItem("activeStudentId", fullProfile.id);
         return { ...decoded, ...fullProfile, id: fullProfile.id };
       }
+
       return null;
     } catch (error) {
+      console.error("Fetch User Error:", error);
       return null;
     }
   };

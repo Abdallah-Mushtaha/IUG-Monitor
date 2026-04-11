@@ -1,4 +1,4 @@
-import { FileText, Star, Layers, ChevronLeft } from "lucide-react";
+import { FileText, Star, Layers } from "lucide-react";
 
 interface Session {
   sessionId: string;
@@ -51,7 +51,7 @@ export default function FileItem({ session }: FileItemProps) {
             المعدل
           </span>
           <div className="flex items-baseline gap-0.5">
-            <span className="text-xl">{session.averageScore}</span>
+            <span className="text-xl">{Math.floor(session.averageScore)}</span>
             <span className="text-[10px]">%</span>
           </div>
         </div>

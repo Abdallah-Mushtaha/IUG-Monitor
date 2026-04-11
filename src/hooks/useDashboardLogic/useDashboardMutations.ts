@@ -75,7 +75,7 @@ export function useDashboardMutations(props: any) {
       setMessages(allMessages);
     } catch (e) {
       setMessages([]);
-      toast.error("Failed to load messages");
+      toast.error("عذراً، تعذر تحميل الرسائل حالياً. يرجى المحاولة مرة أخرى.");
     } finally {
       props.setIsLoadingMessages(false);
     }
@@ -98,9 +98,9 @@ export function useDashboardMutations(props: any) {
           setMessages([]);
           navigate("/dashboard");
         }
-        toast.success("Deleted successfully");
+        toast.success("تم الحذف بنجاح");
       } catch (err: any) {
-        toast.error("Error during deletion");
+        toast.error("حدث خطأ أثناء الحذف، يرجى المحاولة مرة أخرى");
       }
     },
     [currentSessionId, navigate, fetchSessions, setCurrentSessionId, setMessages],
@@ -118,17 +118,31 @@ export function useDashboardMutations(props: any) {
     },
   });
 
-  const uploadMutation = useMutation({
+const uploadMutation = useMutation({
     mutationFn: ({ file, sessionId }: { file: File; sessionId: string }) => {
       handleStopAction();
       abortControllerRef.current = new AbortController();
       return uploadDocument(file, sessionId, abortControllerRef.current.signal);
     },
+    onMutate: (variables) => {
+      const tempId = Date.now().toString();
+      setMessages((prev: any) => [
+        ...prev,
+        {
+          id: `${tempId}-user`,
+          role: "user",
+          content: variables.file.name,
+          timestamp: new Date().toISOString(),
+          isNew: true,
+        },
+      ]);
+      return { tempId };
+    },
     onSuccess: (aiResponse) => {
       setMessages((prev: any) => [
         ...prev,
         { 
-            id: Date.now().toString(),
+            id: `${Date.now()}-assistant`,
             role: "assistant", 
             content: formatAiResponse(aiResponse), 
             isNew: true,
@@ -138,8 +152,12 @@ export function useDashboardMutations(props: any) {
       fetchSessions();
     },
     onError: (error: any) => {
-      if (error.name !== "CanceledError")
-        toast.error("Upload failed");
+      if (error.name === "CanceledError") return;
+      if (error.response?.status === 400) {
+        toast.error("لا يمكن رفع ملف حجمه أكبر من 5 ميجابايت (حوالي 10 صفحات)");
+      } else {
+        toast.error("فشل رفع الملف، يرجى المحاولة مرة أخرى");
+      }
     },
   });
 

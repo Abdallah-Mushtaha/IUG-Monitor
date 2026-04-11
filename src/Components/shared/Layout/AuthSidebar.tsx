@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { School, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
+import { api } from "../../../services/axiosInstance";
 
 interface AnimatedTitleProps {
   text: string;
@@ -70,6 +72,25 @@ export default function AuthSidebar({
   description,
   highlightIndex,
 }: AuthSidebarProps) {
+  const [studentsCount, setStudentsCount] = useState<number>(150);
+
+  useEffect(() => {
+    const fetchCount = async () => {
+      try {
+        const { data } = await api.get("/students/GetStudentsCount");
+        if (data && data > 0) {
+          setStudentsCount(data);
+        } else {
+          setStudentsCount(150);
+        }
+      } catch (error) {
+        console.error(error);
+        setStudentsCount(150);
+      }
+    };
+    fetchCount();
+  }, []);
+
   const studentImages = [
     "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=100&h=100&auto=format&fit=crop",
     "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=100&h=100&auto=format&fit=crop",
@@ -151,7 +172,7 @@ export default function AuthSidebar({
             ))}
           </div>
           <span className="text-[10px] text-blue-200 font-bold">
-            +150 طالب مسجل
+            +{studentsCount} طالب مسجل
           </span>
         </div>
         <p className="text-white text-[11px] font-semibold opacity-80">

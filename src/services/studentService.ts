@@ -19,3 +19,8 @@ export const getStudentById = async (id: string) => {
   const { data } = await api.get(`/students/${id}`);
   return data;
 };
+
+export const getStudentsCount = async () => {
+  const { data } = await api.get("/students/GetStudentsCount");
+  return data; 
+};

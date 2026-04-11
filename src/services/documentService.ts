@@ -1,6 +1,7 @@
 import { api } from "./axiosInstance";
 
 export const uploadDocument = async (file: File, sessionId: string, signal?: AbortSignal) => {
+  // console.log("Uploading file:", file.name, "to session:", sessionId);  // For debugging
   const formData = new FormData();
   formData.append("file", file);
   const { data } = await api.post(`/documents/upload`, formData, {

@@ -10,7 +10,7 @@ interface Session {
 
 interface FilesListProps {
   sessions: Session[];
-  onDeleteSession?: (id: string) => void; // إضافة ? لجعلها اختيارية
+  onDeleteSession?: (id: string) => void;
 }
 
 export default function FilesList({ sessions }: FilesListProps) {

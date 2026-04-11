@@ -43,6 +43,22 @@ export default function SignupForm({
     [],
   );
 
+  const maxBirthDate = useMemo(() => {
+    const today = new Date();
+    const maxYear = today.getFullYear() - 19;
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    return `${maxYear}-${month}-${day}`;
+  }, []);
+
+  const handleDateChange = (val: string) => {
+    if (val > maxBirthDate) {
+      handleChange("dateOfBirth", "");
+      return;
+    }
+    handleChange("dateOfBirth", val);
+  };
+
   const customSelectStyles = (hasError: boolean) => ({
     control: (base: any, state: any) => ({
       ...base,
@@ -126,11 +142,12 @@ export default function SignupForm({
           placeholder="الميلاد"
           error={errors.dateOfBirth}
           icon={<Calendar className="w-4 h-4" />}
-          onChange={(val) => handleChange("dateOfBirth", val)}
+          max={maxBirthDate}
+          onChange={handleDateChange}
         />
 
         <div className="absolute -top-8 right-0 bg-slate-800 text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-          تاريخ ميلادك كما في الهوية
+          يجب أن يكون عمرك 19 عاماً أو أكثر
           <div className="absolute -bottom-1 right-3 w-2 h-2 bg-slate-800 rotate-45"></div>
         </div>
       </div>
